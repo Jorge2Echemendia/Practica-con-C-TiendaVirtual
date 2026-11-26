@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "c:\\Users\\jorge\\OneDrive\\Escritorio\\code\\C#\\TiendaVirtual\\Practica-con-C-TiendaVirtual\\TiendaVirtual.csproj": {}
+    "C:\\Users\\jorge\\OneDrive\\Escritorio\\code\\Codigo\\TiendaVirtual\\Practica-con-C-TiendaVirtual\\TiendaVirtual.csproj": {}
   },
   "projects": {
-    "c:\\Users\\jorge\\OneDrive\\Escritorio\\code\\C#\\TiendaVirtual\\Practica-con-C-TiendaVirtual\\TiendaVirtual.csproj": {
+    "C:\\Users\\jorge\\OneDrive\\Escritorio\\code\\Codigo\\TiendaVirtual\\Practica-con-C-TiendaVirtual\\TiendaVirtual.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "c:\\Users\\jorge\\OneDrive\\Escritorio\\code\\C#\\TiendaVirtual\\Practica-con-C-TiendaVirtual\\TiendaVirtual.csproj",
+        "projectUniqueName": "C:\\Users\\jorge\\OneDrive\\Escritorio\\code\\Codigo\\TiendaVirtual\\Practica-con-C-TiendaVirtual\\TiendaVirtual.csproj",
         "projectName": "TiendaVirtual",
-        "projectPath": "c:\\Users\\jorge\\OneDrive\\Escritorio\\code\\C#\\TiendaVirtual\\Practica-con-C-TiendaVirtual\\TiendaVirtual.csproj",
+        "projectPath": "C:\\Users\\jorge\\OneDrive\\Escritorio\\code\\Codigo\\TiendaVirtual\\Practica-con-C-TiendaVirtual\\TiendaVirtual.csproj",
         "packagesPath": "C:\\Users\\jorge\\.nuget\\packages\\",
-        "outputPath": "c:\\Users\\jorge\\OneDrive\\Escritorio\\code\\C#\\TiendaVirtual\\Practica-con-C-TiendaVirtual\\obj\\",
+        "outputPath": "C:\\Users\\jorge\\OneDrive\\Escritorio\\code\\Codigo\\TiendaVirtual\\Practica-con-C-TiendaVirtual\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\jorge\\AppData\\Roaming\\NuGet\\NuGet.Config"

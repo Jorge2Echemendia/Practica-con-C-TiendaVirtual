@@ -11,35 +11,88 @@
 @inject ISnackbar Snackbar
 @inject NavigationManager NavigationManager
 
-<MudPaper Class="pa-4 full-screen" Elevation="4">
-    <MudText Typo="Typo.h4" Class="section-title"> <span>Asignar Entregas</span></MudText>
-    <MudDivider Class="my-4" />
+<MudContainer MaxWidth="MaxWidth.Large" Class="mt-6 dashboard-spotlight">
 
-@if (comprasLibres.Any())
-{
-        <MudGrid GutterSize="3">
-    @foreach (var compra in comprasLibres)
+    <!-- =========================================================
+         HERO
+         ========================================================= -->
+    <MudPaper Elevation="0" Class="hero-main-card pa-8 mb-6">
+        <div class="d-flex justify-space-between align-center flex-wrap" style="gap:20px;">
+            <div>
+                <MudText Typo="Typo.h3" Style="color:white; font-weight:700; letter-spacing:-1px;">
+                    Asignar <span style="color:#99FFE4;">Entregas</span>
+                </MudText>
+                <MudText Typo="Typo.body1" Style="color:rgba(255,255,255,0.7);">
+                    Compras pendientes de repartidor
+                </MudText>
+            </div>
+            @if (comprasLibres.Any())
+            {
+                <MudChip T="string" Size="Size.Large" Color="Color.Primary" Variant="Variant.Filled"
+                         Icon="@Icons.Material.Filled.LocalShipping">
+                    @comprasLibres.Count disponible(s)
+                </MudChip>
+            }
+        </div>
+    </MudPaper>
+
+    <!-- =========================================================
+         LISTA
+         ========================================================= -->
+    @if (comprasLibres.Any())
     {
-        <MudItem xs="12" sm="6" md="4">
-            <MudPaper Class="pa-2 my-2" Elevation="2">
-                <MudText>Cliente: @compra.Cliente.User.Username</MudText>
-                <MudText>Fecha: @compra.Fecha.Value.ToShortDateString()</MudText>
-                <MudText>Total: $@compra.Total</MudText>
+        <MudGrid Spacing="3">
+            @foreach (var compra in comprasLibres)
+            {
+                <MudItem xs="12" sm="6" md="4">
+                    <MudPaper Class="bento-card pa-5" Elevation="0">
+                        <div class="d-flex align-center mb-3">
+                            <MudAvatar Size="Size.Medium" Color="Color.Primary">
+                                @(compra.Cliente.User.Username?.FirstOrDefault().ToString().ToUpper() ?? "?")
+                            </MudAvatar>
+                            <div class="ml-3">
+                                <MudText Typo="Typo.subtitle1" Style="color:white; font-weight:600;">
+                                    @compra.Cliente.User.Username
+                                </MudText>
+                                <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                    @compra.Fecha?.ToShortDateString()
+                                </MudText>
+                            </div>
+                        </div>
 
-                        <MudButton OnClick="@(() => AsignarCompraARepartidor(compra))" Color="Color.Primary" Size="Size.Small">
+                        <MudDivider Class="my-2" />
+
+                        <div class="d-flex justify-space-between align-center mb-3">
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">Total</MudText>
+                            <MudText Typo="Typo.h6" Style="color:#99FFE4; font-weight:700;">
+                                $@compra.Total
+                            </MudText>
+                        </div>
+
+                        <MudButton OnClick="@(() => AsignarCompraARepartidor(compra))"
+                                   Color="Color.Primary" Variant="Variant.Filled"
+                                   Size="Size.Small" FullWidth="true"
+                                   StartIcon="@Icons.Material.Filled.LocalShipping">
                             Asignar a mí
                         </MudButton>
-                         </MudPaper>
-                     </MudItem>
-                    }
-                    </MudGrid>
-                    }
-                    
-                    else
-                    {
-                    <MudText>No hay entregas disponibles en este momento.</MudText>
-                    }
+                    </MudPaper>
+                </MudItem>
+            }
+        </MudGrid>
+    }
+    else
+    {
+        <MudPaper Elevation="0" Class="pa-8 text-center bento-container">
+            <MudIcon Icon="@Icons.Material.Filled.LocalShipping" Size="Size.Large" Style="color:#8F8F99;" />
+            <MudText Typo="Typo.h5" Style="color:white;" Class="mt-3">
+                No hay entregas disponibles
+            </MudText>
+            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                Vuelve más tarde para ver nuevas entregas
+            </MudText>
         </MudPaper>
+    }
+</MudContainer>
 
 @code {
     private List<Compra> comprasLibres = new();
@@ -48,29 +101,27 @@
     protected override async Task OnInitializedAsync()
     {
         var username = await UserContext.GetUsernameAsync();
-        
+        if (string.IsNullOrEmpty(username))
+        {
+            Snackbar.Add("No se pudo obtener el nombre de usuario", Severity.Error);
+            return;
+        }
 
-    if (string.IsNullOrEmpty(username))
-    {
-        Snackbar.Add("No se pudo obtener el nombre de usuario", Severity.Error);
-        return;
-    }
+        using var db = DbFactory.CreateDbContext();
+        var usuario = await db.Users.FirstOrDefaultAsync(u => u.Username == username);
+        if (usuario == null)
+        {
+            Snackbar.Add("Usuario no encontrado en la base de datos", Severity.Error);
+            return;
+        }
 
-    using var db = DbFactory.CreateDbContext();
-    var usuario = await db.Users.FirstOrDefaultAsync(u => u.Username == username);
-
-    if (usuario == null)
-    {
-        Snackbar.Add("Usuario no encontrado en la base de datos", Severity.Error);
-        return;
-    }
-        deliveryPerson = await db.DeliveryPersons.FirstOrDefaultAsync(dp => dp.UserId == usuario!.Id);
+        deliveryPerson = await db.DeliveryPersons.FirstOrDefaultAsync(dp => dp.UserId == usuario.Id);
 
         comprasLibres = await db.Compra
-        .Include(c => c.Cliente)
-        .ThenInclude(cl => cl.User)
-        .Where(c => c.DeliveryPersonId == null)
-        .ToListAsync();
+            .Include(c => c.Cliente)
+            .ThenInclude(cl => cl.User)
+            .Where(c => c.DeliveryPersonId == null)
+            .ToListAsync();
     }
 
     private async Task AsignarCompraARepartidor(Compra compra)
@@ -78,18 +129,18 @@
         if (deliveryPerson == null) return;
 
         compra.DeliveryPersonId = deliveryPerson.Id;
-         compra.Check="Pendiente";
-         
+        compra.Check = "Pendiente";
+
         using var db = DbFactory.CreateDbContext();
-       
         db.Compra.Update(compra);
-        var mensaje = $"Tu compra del {compra.Fecha.Value.ToShortDateString()} ha sido asignada al repartidor {deliveryPerson.User.Username}.";
-    var notificacion = new Notificacion
-    {
-        UserId = compra.Cliente.User.Id,
-        Mensaje = mensaje
-    };
-    db.Add(notificacion);
+
+        var mensaje = $"Tu compra del {compra.Fecha?.ToShortDateString()} ha sido asignada al repartidor {deliveryPerson.User.Username}.";
+        db.Add(new Notificacion
+        {
+            UserId = compra.Cliente.User.Id,
+            Mensaje = mensaje
+        });
+
         await db.SaveChangesAsync();
 
         comprasLibres.Remove(compra);

@@ -13,195 +13,277 @@
 
 <PageTitle>Gestionar Productos</PageTitle>
 
-<MudContainer MaxWidth="MaxWidth.Large" Class="mt-4">
-    <MudText Typo="Typo.h4" Class="mb-4 section-title"><span>Gestión de Productos</span></MudText>
+<MudContainer MaxWidth="MaxWidth.Large" Class="mt-6 dashboard-spotlight">
 
-    <!-- Botón para crear nuevo producto -->
-    <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="mb-4"
-               OnClick="AbrirDialogoNuevoProducto">
-        <MudIcon Icon="@Icons.Material.Filled.Add" Class="mr-2" />
-        Nuevo Producto
-    </MudButton>
+    <!-- =========================================================
+         HEADER CON CTA
+         ========================================================= -->
+    <MudPaper Elevation="0" Class="hero-main-card pa-8 mb-6">
+        <div class="d-flex justify-space-between align-center flex-wrap" style="gap:20px;">
+            <div>
+                <MudText Typo="Typo.h3" Style="color:white; font-weight:700; letter-spacing:-1px;">
+                    Gestión de <span style="color:#99FFE4;">Productos</span>
+                </MudText>
+                <MudText Typo="Typo.body1" Style="color:rgba(255,255,255,0.7);">
+                    Administra tu catálogo, precios y promociones
+                </MudText>
+            </div>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large"
+                       StartIcon="@Icons.Material.Filled.Add"
+                       OnClick="AbrirDialogoNuevoProducto">
+                Nuevo producto
+            </MudButton>
+        </div>
+    </MudPaper>
 
-    <!-- Lista de productos -->
+    <!-- =========================================================
+         LISTA DE PRODUCTOS
+         ========================================================= -->
     @if (productos.Any())
     {
-        <MudTable Items="@productos" Hover="true" Class="mt-4">
-            <HeaderContent>
-                <MudTh>Imagen</MudTh>
-                <MudTh>Nombre</MudTh>
-                <MudTh>Descripción</MudTh>
-                <MudTh>Categoría</MudTh>
-                <MudTh>Precio</MudTh>
-                <MudTh>Stock</MudTh>
-                <MudTh>Promoción</MudTh>
-                <MudTh>Acciones</MudTh>
-            </HeaderContent>
-            <RowTemplate>
-                <MudTd DataLabel="Imagen">
-                    @if (!string.IsNullOrEmpty(context.ImagenUrl))
-                    {
-                        <img src="@context.ImagenUrl"
-                             style="width: 80px; height: 80px; object-fit: cover; border-radius: 4px;" />
-                    }
-                    else
-                    {
-                        <MudIcon Icon="@Icons.Material.Filled.Image" Size="Size.Large" />
-                    }
-                </MudTd>
-                <MudTd DataLabel="Nombre">@context.Nombre</MudTd>
-                <MudTd DataLabel="Descripción">
-                    @if (!string.IsNullOrEmpty(context.Descripcion))
-                    {
-                        <MudText Typo="Typo.body2">@context.Descripcion</MudText>
-                    }
-                    else
-                    {
-                        <MudText Typo="Typo.body2" Color="Color.Inherit">Sin descripción</MudText>
-                    }
-                </MudTd>
-                <MudTd DataLabel="Categoría">
-                    @if (context.Categoria != null)
-                    {
-                        <MudChip T="Producto" Size="Size.Small" Color="Color.Secondary">@context.Categoria.Nombre</MudChip>
-                    }
-                    else
-                    {
-                        <MudText Typo="Typo.body2" Color="Color.Inherit">Sin categoría</MudText>
-                    }
-                </MudTd>
-                <MudTd DataLabel="Precio">
-                    @if (context.EnPromocion == "Yes" && context.PrecioPromocional.HasValue)
-                    {
-                        <div>
-                            <MudText Typo="Typo.body2" Class="text-decoration-line-through">@context.Precio.ToString()</MudText>
-                            <MudText Typo="Typo.body1" Color="Color.Error">@context.PrecioPromocional.Value.ToString()</MudText>
+        <MudPaper Elevation="0" Class="pa-4 bento-container">
+            <MudTable Items="@productos" Hover="true" Breakpoint="Breakpoint.Md"
+                      Elevation="0" Style="background: transparent;">
+                <HeaderContent>
+                    <MudTh>Producto</MudTh>
+                    <MudTh>Categoría</MudTh>
+                    <MudTh>Precio</MudTh>
+                    <MudTh>Stock</MudTh>
+                    <MudTh>Promoción</MudTh>
+                    <MudTh Align="Right">Acciones</MudTh>
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd DataLabel="Producto">
+                        <div class="d-flex align-center" style="gap:12px;">
+                            @if (!string.IsNullOrEmpty(context.ImagenUrl))
+                            {
+                                <img src="@context.ImagenUrl"
+                                     style="width:56px; height:56px; object-fit:cover;
+                                            border-radius:12px; border:1px solid var(--mud-palette-lines-default);" />
+                            }
+                            else
+                            {
+                                <div style="width:56px; height:56px; border-radius:12px;
+                                            background:var(--mud-palette-surface-raised);
+                                            display:flex; align-items:center; justify-content:center;">
+                                    <MudIcon Icon="@Icons.Material.Filled.Image" Style="color:#8F8F99;" />
+                                </div>
+                            }
+                            <div>
+                                <MudText Typo="Typo.subtitle1" Style="color:white; font-weight:600;">
+                                    @context.Nombre
+                                </MudText>
+                                @if (!string.IsNullOrEmpty(context.Descripcion))
+                                {
+                                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                        @(context.Descripcion.Length > 60
+                                            ? context.Descripcion.Substring(0, 60) + "…"
+                                            : context.Descripcion)
+                                    </MudText>
+                                }
+                            </div>
                         </div>
-                    }
-                    else
-                    {
-                        <MudText Typo="Typo.body1">@context.Precio.ToString()</MudText>
-                    }
-                </MudTd>
-                <MudTd DataLabel="Stock">
-                    <MudChip T="Producto"Size="Size.Small" 
-                             Color="@(context.CantidadProducto > 0 ? Color.Success : Color.Warning)">
-                        @context.CantidadProducto unidades
-                    </MudChip>
-                </MudTd>
-                <MudTd DataLabel="Promoción">
-                    @if (context.EnPromocion == "Yes")
-                    {
-                        <MudChip T="Producto" Size="Size.Small" Color="Color.Error">En promoción</MudChip>
-                        @if (context.TiempoPromocion.HasValue)
+                    </MudTd>
+
+                    <MudTd DataLabel="Categoría">
+                        @if (context.Categoria != null)
                         {
-                            <MudText Typo="Typo.caption">
-                                Hasta: @context.TiempoPromocion.Value.ToString("dd/MM/yyyy HH:mm")
+                            <MudChip T="string" Size="Size.Small" Color="Color.Secondary"
+                                     Variant="Variant.Outlined">
+                                @context.Categoria.Nombre
+                            </MudChip>
+                        }
+                        else
+                        {
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">Sin categoría</MudText>
+                        }
+                    </MudTd>
+
+                    <MudTd DataLabel="Precio">
+                        @if (context.EnPromocion == "Yes" && context.PrecioPromocional.HasValue)
+                        {
+                            <MudText Typo="Typo.caption"
+                                     Style="text-decoration:line-through; color:#8F8F99;">
+                                $@context.Precio
+                            </MudText>
+                            <MudText Typo="Typo.subtitle1" Style="color:#34d399; font-weight:700;">
+                                $@context.PrecioPromocional
                             </MudText>
                         }
-                    }
-                    else
-                    {
-                        <MudText Typo="Typo.body2" Color="Color.Inherit">No</MudText>
-                    }
-                </MudTd>
-                <MudTd DataLabel="Acciones">
-                    <MudButtonGroup>
-                        <MudButton Size="Size.Small" Color="Color.Primary"
-                                   OnClick="@(() => AbrirDialogoEditarProducto(context))"
-                                   Title="Editar producto">
-                            <MudIcon Icon="@Icons.Material.Filled.Edit" Size="Size.Small" />
-                        </MudButton>
-                        <MudButton Size="Size.Small" Color="Color.Error"
-                                   OnClick="@(() => ConfirmarEliminarProducto(context))"
-                                   Title="Eliminar producto">
-                            <MudIcon Icon="@Icons.Material.Filled.Delete" Size="Size.Small" />
-                        </MudButton>
-                    </MudButtonGroup>
-                </MudTd>
-            </RowTemplate>
-        </MudTable>
+                        else
+                        {
+                            <MudText Typo="Typo.subtitle1" Style="color:#99FFE4; font-weight:600;">
+                                $@context.Precio
+                            </MudText>
+                        }
+                    </MudTd>
+
+                    <MudTd DataLabel="Stock">
+                        <MudChip T="string" Size="Size.Small"
+                                 Color="@(context.CantidadProducto > 0 ? Color.Success : Color.Warning)"
+                                 Variant="Variant.Outlined">
+                            @context.CantidadProducto u.
+                        </MudChip>
+                    </MudTd>
+
+                    <MudTd DataLabel="Promoción">
+                        @if (context.EnPromocion == "Yes")
+                        {
+                            <MudChip T="string" Size="Size.Small" Color="Color.Error"
+                                     Variant="Variant.Filled"
+                                     Icon="@Icons.Material.Filled.LocalOffer">
+                                Activa
+                            </MudChip>
+                            @if (context.TiempoPromocion.HasValue)
+                            {
+                                <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mt-1">
+                                    Hasta @context.TiempoPromocion.Value.ToString("dd/MM/yyyy HH:mm")
+                                </MudText>
+                            }
+                        }
+                        else
+                        {
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">—</MudText>
+                        }
+                    </MudTd>
+
+                    <MudTd DataLabel="Acciones" Align="Right">
+                        <div class="d-flex justify-end" style="gap:6px;">
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                           Color="Color.Primary"
+                                           Variant="Variant.Outlined"
+                                           Size="Size.Small"
+                                           OnClick="@(() => AbrirDialogoEditarProducto(context))" />
+                            <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                           Color="Color.Error"
+                                           Variant="Variant.Outlined"
+                                           Size="Size.Small"
+                                           OnClick="@(() => ConfirmarEliminarProducto(context))" />
+                        </div>
+                    </MudTd>
+                </RowTemplate>
+            </MudTable>
+        </MudPaper>
     }
     else
     {
-        <MudPaper Class="pa-8 text-center">
-            <MudText Typo="Typo.h6" Color="Color.Inherit">No hay productos creados</MudText>
-            <MudText Typo="Typo.body2" Color="Color.Inherit" Class="mt-2">
+        <MudPaper Class="bento-card pa-8 text-center" Elevation="0">
+            <MudIcon Icon="@Icons.Material.Filled.Inventory2" Size="Size.Large"
+                     Style="color:#8F8F99;" />
+            <MudText Typo="Typo.h6" Style="color:white;" Class="mt-3">
+                No hay productos creados
+            </MudText>
+            <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-4">
                 Crea tu primer producto para comenzar a vender
             </MudText>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                       StartIcon="@Icons.Material.Filled.Add"
+                       OnClick="AbrirDialogoNuevoProducto">
+                Crear producto
+            </MudButton>
         </MudPaper>
     }
 </MudContainer>
 
-<!-- Diálogo para crear/editar producto -->
-<MudDialog @bind-Visible="mostrarDialogoProducto" 
-           MaxWidth="MaxWidth.Medium"
-           Title="@(productoEditando.Id == 0 ? "Nuevo Producto" : "Editar Producto")">
+<!-- =========================================================
+     DIÁLOGO CREAR / EDITAR
+     ========================================================= -->
+<MudDialog @bind-Visible="mostrarDialogoProducto" MaxWidth="MaxWidth.Medium">
+    <TitleContent>
+        <MudText Typo="Typo.h5" Style="color:white; font-weight:600;">
+            <MudIcon Icon="@(productoEditando.Id == 0 ? Icons.Material.Filled.AddBox : Icons.Material.Filled.Edit)"
+                     Class="mr-2" Style="color:#99FFE4;" />
+            @(productoEditando.Id == 0 ? "Nuevo Producto" : "Editar Producto")
+        </MudText>
+    </TitleContent>
     <DialogContent>
         <MudForm @ref="form" @bind-IsValid="formValido" @bind-Errors="errors">
-            <!-- Upload de imagen -->
+
+            <!-- Imagen -->
             <div class="mb-4">
-                <MudText Typo="Typo.subtitle2" Class="mb-2">Imagen del producto</MudText>
+                <MudText Typo="Typo.subtitle2" Style="color:#8F8F99;" Class="mb-2">
+                    Imagen del producto
+                </MudText>
                 @if (!string.IsNullOrEmpty(productoEditando.ImagenUrl))
                 {
-                    <div class="mb-2">
-                        <img src="@productoEditando.ImagenUrl" 
-                             style="width: 100px; height: 100px; object-fit: cover; border-radius: 4px;" 
-                             class="mb-2" />
-                        <MudButton Size="Size.Small" Color="Color.Error" Variant="Variant.Text"
+                    <div class="mb-3 d-flex align-center" style="gap:12px;">
+                        <img src="@productoEditando.ImagenUrl"
+                             style="width:100px; height:100px; object-fit:cover;
+                                    border-radius:16px; border:1px solid var(--mud-palette-lines-default);" />
+                        <MudButton Size="Size.Small" Color="Color.Error" Variant="Variant.Outlined"
+                                   StartIcon="@Icons.Material.Filled.Delete"
                                    OnClick="@(() => EliminarImagenProducto())">
-                            Eliminar imagen
+                            Eliminar
                         </MudButton>
                     </div>
                 }
-                
                 <MudFileUpload T="IBrowserFile" OnFilesChanged="HandleFileSelectedProducto"
                                Accept=".png,.jpg,.jpeg,.gif,.webp" MaxFileSize="5242880">
                     <ActivatorContent>
-                        <MudButton Variant="Variant.Filled" Color="Color.Primary">
-                            Subir Imagen
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary"
+                                   StartIcon="@Icons.Material.Filled.Upload">
+                            Subir imagen
                         </MudButton>
                     </ActivatorContent>
                     <SelectedTemplate>
-                        @if (context != null)
-                        {
-                            <MudText>@context.Name</MudText>
-                        }
-                        else
-                        {
-                            <MudText>Sin archivo</MudText>
-                        }
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            @(context?.Name ?? "Sin archivo")
+                        </MudText>
                     </SelectedTemplate>
                 </MudFileUpload>
-                <MudText Typo="Typo.caption">Máximo 5MB. Formatos: PNG, JPG, JPEG, GIF, WebP</MudText>
+                <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mt-1">
+                    Máximo 5MB. Formatos: PNG, JPG, JPEG, GIF, WebP
+                </MudText>
             </div>
 
-            <MudTextField Label="Nombre" @bind-Value="productoEditando.Nombre" Required="true" 
-                         For="@(() => productoEditando.Nombre)" />
-            <MudTextField Label="Descripción" @bind-Value="productoEditando.Descripcion" 
-                         Lines="3" For="@(() => productoEditando.Descripcion)" />
-            
-            <MudGrid>
+            <MudTextField Label="Nombre"
+                          @bind-Value="productoEditando.Nombre"
+                          Required="true"
+                          For="@(() => productoEditando.Nombre)"
+                          Variant="Variant.Outlined"
+                          Class="mb-3" />
+
+            <MudTextField Label="Descripción"
+                          @bind-Value="productoEditando.Descripcion"
+                          Lines="3"
+                          For="@(() => productoEditando.Descripcion)"
+                          Variant="Variant.Outlined"
+                          Class="mb-3" />
+
+            <MudGrid Spacing="2">
                 <MudItem xs="12" sm="6">
-                    <MudTextField Label="Precio" @bind-Value="productoEditando.Precio" Required="true" 
-                                 For="@(() => productoEditando.Precio)" />
+                    <MudTextField Label="Precio"
+                                  @bind-Value="productoEditando.Precio"
+                                  Required="true"
+                                  For="@(() => productoEditando.Precio)"
+                                  Variant="Variant.Outlined" />
                 </MudItem>
                 <MudItem xs="12" sm="6">
-                    <MudTextField Label="Cantidad en Stock" @bind-Value="productoEditando.CantidadProducto" 
-                                 Required="true" For="@(() => productoEditando.CantidadProducto)" />
+                    <MudTextField Label="Stock"
+                                  @bind-Value="productoEditando.CantidadProducto"
+                                  Required="true"
+                                  For="@(() => productoEditando.CantidadProducto)"
+                                  Variant="Variant.Outlined" />
                 </MudItem>
             </MudGrid>
 
-            <MudSelect T="int" Label="Categoría" @bind-Value="productoEditando.CategoriaId" 
-                      Required="true" For="@(() => productoEditando.CategoriaId)">
+            <MudSelect T="int" Label="Categoría"
+                       @bind-Value="productoEditando.CategoriaId"
+                       Required="true"
+                       For="@(() => productoEditando.CategoriaId)"
+                       Variant="Variant.Outlined"
+                       Class="mt-3">
                 @foreach (var cat in categorias)
                 {
                     <MudSelectItem Value="@cat.Id">@cat.Nombre</MudSelectItem>
                 }
             </MudSelect>
 
-            <MudSelect T="string" Label="¿En promoción?" @bind-Value="productoEditando.EnPromocion" 
-                      For="@(() => productoEditando.EnPromocion)">
+            <MudSelect T="string" Label="¿En promoción?"
+                       @bind-Value="productoEditando.EnPromocion"
+                       For="@(() => productoEditando.EnPromocion)"
+                       Variant="Variant.Outlined"
+                       Class="mt-3">
                 @foreach (var estado in estadosPromocion)
                 {
                     <MudSelectItem Value="@estado">@estado</MudSelectItem>
@@ -210,26 +292,39 @@
 
             @if (productoEditando.EnPromocion == "Yes")
             {
-                <MudGrid Class="mt-3">
-                    <MudItem xs="12" sm="6">
-                        <MudTextField Label="Precio Promocional" 
-                                     @bind-Value="productoEditando.PrecioPromocional" 
-                                     For="@(() => productoEditando.PrecioPromocional)" />
-                    </MudItem>
-                    <MudItem xs="12" sm="6">
-                        <MudTextField Label="Tiempo de la Promoción" 
-                                     @bind-Value="productoEditando.TiempoPromocion" 
-                                     InputType="InputType.DateTimeLocal"
-                                     For="@(() => productoEditando.TiempoPromocion)" />
-                    </MudItem>
-                </MudGrid>
+                <MudPaper Class="bento-card pa-4 mt-3" Elevation="0">
+                    <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mb-2">
+                        <MudIcon Icon="@Icons.Material.Filled.LocalOffer" Size="Size.Small" Class="mr-1"
+                                 Style="color:#f87171;" />
+                        Configuración de la promoción
+                    </MudText>
+                    <MudGrid Spacing="2">
+                        <MudItem xs="12" sm="6">
+                            <MudTextField Label="Precio Promocional"
+                                          @bind-Value="productoEditando.PrecioPromocional"
+                                          For="@(() => productoEditando.PrecioPromocional)"
+                                          Variant="Variant.Outlined" />
+                        </MudItem>
+                        <MudItem xs="12" sm="6">
+                            <MudTextField Label="Tiempo de la Promoción"
+                                          @bind-Value="productoEditando.TiempoPromocion"
+                                          InputType="InputType.DateTimeLocal"
+                                          For="@(() => productoEditando.TiempoPromocion)"
+                                          Variant="Variant.Outlined" />
+                        </MudItem>
+                    </MudGrid>
+                </MudPaper>
             }
         </MudForm>
     </DialogContent>
     <DialogActions>
-        <MudButton OnClick="CerrarDialogoProducto" Variant="Variant.Text">Cancelar</MudButton>
-        <MudButton Color="Color.Primary" OnClick="GuardarProducto" 
-                   Disabled="@(!formValido || guardando)" Variant="Variant.Filled">
+        <MudButton OnClick="CerrarDialogoProducto" Variant="Variant.Text" Color="Color.Secondary">
+            Cancelar
+        </MudButton>
+        <MudButton Color="Color.Primary" OnClick="GuardarProducto"
+                   Disabled="@(!formValido || guardando)"
+                   Variant="Variant.Filled"
+                   StartIcon="@Icons.Material.Filled.Save">
             @if (guardando)
             {
                 <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
@@ -243,23 +338,37 @@
     </DialogActions>
 </MudDialog>
 
-<!-- Diálogo de confirmación para eliminar -->
-<MudDialog @bind-Visible="mostrarDialogoConfirmacion" Title="Confirmar eliminación">
+<!-- =========================================================
+     DIÁLOGO CONFIRMACIÓN ELIMINAR
+     ========================================================= -->
+<MudDialog @bind-Visible="mostrarDialogoConfirmacion" MaxWidth="MaxWidth.Small">
+    <TitleContent>
+        <MudText Typo="Typo.h6" Style="color:#f87171; font-weight:600;">
+            <MudIcon Icon="@Icons.Material.Filled.Warning" Class="mr-2" />
+            Confirmar eliminación
+        </MudText>
+    </TitleContent>
     <DialogContent>
-        ¿Estás seguro de que deseas eliminar el producto "@productoAEliminar?.Nombre"?
+        <MudText Typo="Typo.body1">
+            ¿Estás seguro de que deseas eliminar
+            <strong style="color:white;">"@productoAEliminar?.Nombre"</strong>?
+        </MudText>
         @if (productoAEliminar?.CantidadProducto > 0)
         {
-            <MudAlert Severity="Severity.Warning" Class="mt-2">
+            <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Class="mt-3">
                 Este producto tiene @productoAEliminar.CantidadProducto unidades en stock.
                 Solo se pueden eliminar productos con stock cero.
             </MudAlert>
         }
     </DialogContent>
     <DialogActions>
-        <MudButton OnClick="CancelarEliminacion" Variant="Variant.Text">Cancelar</MudButton>
-        <MudButton Color="Color.Error" OnClick="EliminarProducto" 
+        <MudButton OnClick="CancelarEliminacion" Variant="Variant.Text" Color="Color.Secondary">
+            Cancelar
+        </MudButton>
+        <MudButton Color="Color.Error" OnClick="EliminarProducto"
                    Disabled="@(productoAEliminar?.CantidadProducto > 0)"
-                   Variant="Variant.Filled">
+                   Variant="Variant.Filled"
+                   StartIcon="@Icons.Material.Filled.Delete">
             Eliminar
         </MudButton>
     </DialogActions>
@@ -298,22 +407,19 @@
 
     private void AbrirDialogoNuevoProducto()
     {
-        productoEditando = new Producto
-        {
-            EnPromocion = "No"
-        };
+        productoEditando = new Producto { EnPromocion = "No" };
         mostrarDialogoProducto = true;
         StateHasChanged();
     }
 
     private void AbrirDialogoEditarProducto(Producto producto)
     {
-         if (producto == null)
-    {
-        // Podemos mostrar un mensaje de error o simplemente no hacer nada
-        Snackbar.Add("El producto seleccionado no existe", Severity.Error);
-        return;
-    }
+        if (producto == null)
+        {
+            Snackbar.Add("El producto seleccionado no existe", Severity.Error);
+            return;
+        }
+
         productoEditando = new Producto
         {
             Id = producto.Id,
@@ -327,8 +433,6 @@
             PrecioPromocional = producto.PrecioPromocional,
             TiempoPromocion = producto.TiempoPromocion
         };
-
-       
         mostrarDialogoProducto = true;
         StateHasChanged();
     }
@@ -338,7 +442,7 @@
         try
         {
             var archivo = e.File;
-            var stream = archivo.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024); // 10MB
+            var stream = archivo.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024);
             var url = await ImagenService.SubirImagenAsync(stream, archivo.Name);
             productoEditando.ImagenUrl = url;
             StateHasChanged();
@@ -357,14 +461,12 @@
 
     private async Task GuardarProducto()
     {
-
         if (!formValido)
         {
             Snackbar.Add("Por favor, completa todos los campos requeridos", Severity.Warning);
             return;
         }
 
-        // Validaciones específicas para promoción
         if (productoEditando.EnPromocion == "Yes")
         {
             if (!productoEditando.PrecioPromocional.HasValue || !productoEditando.TiempoPromocion.HasValue)
@@ -381,7 +483,6 @@
         }
         else
         {
-            // Limpiar campos de promoción si no está en promoción
             productoEditando.PrecioPromocional = null;
             productoEditando.TiempoPromocion = null;
         }
@@ -470,8 +571,5 @@
         }
     }
 
-    public void Dispose()
-    {
-        // Limpiar recursos si es necesario
-    }
+    public void Dispose() { }
 }

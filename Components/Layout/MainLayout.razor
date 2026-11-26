@@ -1,10 +1,9 @@
-﻿@using TiendaVirtual.Service
-@using MudBlazor.Components
+﻿@using MudBlazor.Components
 @using TiendaVirtual.Provider;
 @using System.Text.RegularExpressions
 @using Microsoft.AspNetCore.Components.Authorization
 @using System.ComponentModel.DataAnnotations
-@using TiendaVirtual.Provider
+@using TiendaVirtual.Service
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject NavigationManager Navigation
 @inject UserContextService UserContext
@@ -17,37 +16,97 @@
 <MudDialogProvider />
 <MudSnackbarProvider />
 <MudLayout>
-    <MudAppBar Elevation="3" Color="Color.Primary">
-        <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start"
-            OnClick="@((e) => DrawerToggle())" />
-        <MudText Typo="Typo.h5" Class="ml-3"Color ="Color.Inherit">Menu</MudText>
-        <MudSpacer />
-        <MudIconButton Icon="@(DarkLightModeButtonIcon)" Color="Color.Inherit" OnClick="@DarkModeToggle" />
-        <MudMenu>
-            <ActivatorContent>
-                <MudChip T="string" Icon="@Icons.Material.Filled.Person" Color="Color.Secondary" Variant="Variant.Filled" Class="ml-2">
-                    @username
-                </MudChip>
-            </ActivatorContent>
-            <ChildContent>
-                @if (isAuthenticated)
-                {
-                    <MudMenuItem OnClick="@NavigateToProfile" Icon="@Icons.Material.Filled.AccountCircle" Color="Color.Primary">Perfil</MudMenuItem>
-                    <MudMenuItem OnClick="@Logout" Icon="@Icons.Material.Filled.ExitToApp" Color="Color.Error">Cerrar sesión</MudMenuItem>
-                }
-                else
-                {
-                    <MudNavLink Href="/login" Icon="@Icons.Material.Filled.Login" Color="Color.Primary">Login</MudNavLink>
-                    <MudNavLink Href="/register" Icon="@Icons.Material.Filled.PersonAdd" Color="Color.Primary">Registro</MudNavLink>
-                }
-            </ChildContent>
-        </MudMenu>
-        <MudIconButton Icon="@Icons.Material.Filled.MoreVert" Color="Color.Inherit" Edge="Edge.End" />
+    <MudAppBar Elevation="0" Color="Color.Surface" Class="app-bar-custom" Fixed="true">
+        <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center" Style="width: 100%;">
+            <!-- Menu Toggle Button -->
+            <MudIconButton
+                Icon="@Icons.Material.Filled.Menu"
+                Color="Color.Inherit"
+                Edge="Edge.Start"
+                OnClick="@((e) => DrawerToggle())"
+                Class="hover-scale" />
+
+            <!-- Logo/Branding -->
+            <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center" Class="cursor-pointer">
+                <MudIcon Icon="@Icons.Material.Filled.Store" Size="Size.Large" Color="Color.Primary" />
+                <MudText Typo="Typo.h6" Color="Color.Primary" Style="font-weight: 700; letter-spacing: -0.5px;">
+                    TiendaVirtual
+                </MudText>
+            </MudStack>
+
+            <MudSpacer />
+
+            <!-- Theme Toggle -->
+            <MudIconButton
+                Icon="@(DarkLightModeButtonIcon)"
+                Color="Color.Inherit"
+                OnClick="@DarkModeToggle"
+                Class="hover-scale" />
+
+            <!-- Notifications -->
+            <MudIconButton
+                Icon="@Icons.Material.Filled.Notifications"
+                Color="Color.Inherit"
+                Class="hover-scale">
+                <MudBadge Content="3" Color="Color.Error" Overlap="true" />
+            </MudIconButton>
+
+            <!-- User Menu -->
+            <MudMenu AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
+                <ActivatorContent>
+                    <MudAvatar
+                        Size="Size.Medium"
+                        Color="Color.Primary"
+                        Style="cursor: pointer;">
+                        @(username?.FirstOrDefault().ToString().ToUpper() ?? "U")
+                    </MudAvatar>
+                </ActivatorContent>
+                <ChildContent>
+                    <MudMenuItem Icon="@Icons.Material.Filled.AccountCircle" OnClick="@NavigateToProfile">
+                        Mi Perfil
+                    </MudMenuItem>
+                    <MudMenuItem Icon="@Icons.Material.Filled.Settings">
+                        Configuración
+                    </MudMenuItem>
+                    <MudDivider />
+                    @if (isAuthenticated)
+                    {
+                        <MudMenuItem Icon="@Icons.Material.Filled.ExitToApp" OnClick="@Logout">
+                            Cerrar Sesión
+                        </MudMenuItem>
+                    }
+                    else
+                    {
+                        <MudMenuItem Icon="@Icons.Material.Filled.Login" OnClick="@NavigateToLogin">
+                            Iniciar Sesión
+                        </MudMenuItem>
+                    }
+                </ChildContent>
+            </MudMenu>
+        </MudStack>
     </MudAppBar>
-    <MudDrawer id="nav-drawer" @bind-Open="_drawerOpen" ClipMode="DrawerClipMode.Always" Elevation="2" Color="Color.Surface">
+
+    <MudDrawer
+        @bind-Open="_drawerOpen"
+        Elevation="0"
+        ClipMode="DrawerClipMode.Always"
+        Class="custom-drawer"
+        Style="border-right: 1px solid var(--mud-palette-lines-default);">
+
+        <MudStack Spacing="2" Class="pa-4">
+            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center" Class="mb-4">
+                <MudIcon Icon="@Icons.Material.Filled.Store" Size="Size.Large" Color="Color.Primary" />
+                <MudText Typo="Typo.subtitle1" Style="font-weight: 700;">
+                    Menú
+                </MudText>
+            </MudStack>
+            <MudDivider />
+        </MudStack>
+
         <NavMenu />
     </MudDrawer>
-    <MudMainContent Class="pt-16 pa-4">
+
+    <MudMainContent Class="pt-24 pa-4">
         @Body
     </MudMainContent>
 </MudLayout>
@@ -68,6 +127,7 @@
 
     private void NavigateToLogin() => Navigation.NavigateTo("/login");
     private void NavigateToProfile() => Navigation.NavigateTo("/perfil");
+
     private async Task Logout()
     {
         await JS.InvokeVoidAsync("localStorage.removeItem", "authToken");
@@ -90,6 +150,7 @@
             LayoutProperties = new LayoutProperties()
         };
     }
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender && !_hasRendered)
@@ -99,10 +160,8 @@
             username = await UserContext.GetUsernameAsync();
             UserContext.OnUserStateChanged += async () =>
             {
-                 isAuthenticated = await authState.IsAuthenticatedAsync();
+                isAuthenticated = await authState.IsAuthenticatedAsync();
                 username = await UserContext.GetUsernameAsync();
-                Console.WriteLine($"isAuthenticated:{isAuthenticated}");
-                Console.WriteLine($"username:{username}");
                 StateHasChanged();
             };
             StateHasChanged();
@@ -119,46 +178,67 @@
         _isDarkMode = !_isDarkMode;
     }
 
+    /* ================================================================
+       PALETA CLARA — 21st.dev light
+       ================================================================ */
     private readonly PaletteLight _lightPalette = new()
     {
-        Black = "#110e2d",
-        AppbarText = "#424242",
-        AppbarBackground = "rgba(255,255,255,0.8)",
-        DrawerBackground = "#ffffff",
-        GrayLight = "#e8e8e8",
-        GrayLighter = "#f9f9f9",
-        Primary = "#594ae2",
-        Secondary = "#ff4081",
+        Black = "#09090B",
+        Primary = "#0033FF",
+        Secondary = "#0d9488",
+        Tertiary = "#06b6d4",
+        AppbarBackground = "rgba(255, 255, 255, 0.85)",
+        AppbarText = "#09090B",
+        DrawerBackground = "#f9fafb",
+        Surface = "#ffffff",
+        Background = "#f3f4f6",
+        GrayLight = "#e5e7eb",
+        GrayLighter = "#f9fafb",
+        Success = "#10b981",
+        Warning = "#f59e0b",
+        Error = "#ef4444",
+        Info = "#3b82f6",
+        LinesDefault = "#e5e7eb",
+        TextPrimary = "#09090B",
+        TextSecondary = "#52525B",
     };
 
+    /* ================================================================
+       PALETA OSCURA — 21st.dev (principal)
+       ================================================================ */
     private readonly PaletteDark _darkPalette = new()
     {
-        Primary = "#7e6fff",
-        Surface = "#1e1e2d",
-        Background = "#1a1a27",
-        BackgroundGray = "#151521",
-        AppbarText = "#92929f",
-        AppbarBackground = "rgba(26,26,39,0.8)",
-        DrawerBackground = "#1a1a27",
-        ActionDefault = "#74718e",
-        ActionDisabled = "#9999994d",
-        ActionDisabledBackground = "#605f6d4d",
-        TextPrimary = "#b2b0bf",
-        TextSecondary = "#92929f",
-        TextDisabled = "#ffffff33",
-        DrawerIcon = "#92929f",
-        DrawerText = "#92929f",
-        GrayLight = "#2a2833",
-        GrayLighter = "#1e1e2d",
-        Info = "#4a86ff",
-        Success = "#3dcb6c",
-        Warning = "#ffb545",
-        Error = "#ff3f5f",
-        LinesDefault = "#33323e",
-        TableLines = "#33323e",
-        Divider = "#292838",
-        OverlayLight = "#1e1e2d80",
-        Secondary = "#ff4081",
+        Primary = "#0033FF",
+        Secondary = "#99FFE4",
+        Tertiary = "#22d3ee",
+
+        AppbarBackground = "#101010",
+        AppbarText = "#F4F4F5",
+
+        DrawerBackground = "#09090B",
+        DrawerIcon = "#8F8F99",
+        DrawerText = "#F4F4F5",
+
+        Surface = "#101010",
+        Background = "#09090B",
+        BackgroundGray = "#0a0a0a",
+
+        TextPrimary = "#F4F4F5",
+        TextSecondary = "#8F8F99",
+        TextDisabled = "#52525B",
+
+        GrayLight = "#27272A",
+        GrayLighter = "#171717",
+
+        Success = "#34d399",
+        Warning = "#fbbf24",
+        Error = "#f87171",
+        Info = "#60a5fa",
+
+        LinesDefault = "#27272A",
+        TableLines = "#27272A",
+        Divider = "#27272A",
+        OverlayLight = "#17171780",
     };
 
     public string DarkLightModeButtonIcon => _isDarkMode switch

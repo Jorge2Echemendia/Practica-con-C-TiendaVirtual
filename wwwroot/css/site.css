@@ -1,203 +1,394 @@
-.card-hover {
-    transition: transform 0.3s ease;
-}
-.card-hover:hover {
-    transform: scale(1.03);
+/* ================================================================
+   SITE.CSS — Estilo 21st.dev
+   Tokens personalizados + componentes globales
+   (los colores base de MudBlazor se definen en MainLayout.razor)
+   ================================================================ */
+
+:root {
+    /* --- Sombras y efectos característicos de 21st.dev --- */
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+    --shadow-glow: 0 0 40px -10px rgba(0, 51, 255, 0.3);
+
+    /* --- Física de resorte (Emil Kowalski) --- */
+    --transition-spring: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* --- Efecto vidrio --- */
+    --glass-bg: rgba(16, 16, 16, 0.7);
+    --glass-border: 1px solid rgba(255, 255, 255, 0.08);
+    --glass-blur: 20px;
+
+    /* --- Acentos extra 21st.dev --- */
+    --accent-mint: #99FFE4;
+    --accent-electric: #0033FF;
+    --accent-green: #34d399;
+    --accent-yellow: #fbbf24;
 }
 
-.card-image {
-    transition: transform 0.6s ease;
-}
-.card-hover:hover .card-image {
-    transform: rotate(5deg) scale(1.05);
+/* ============================================================
+   APPBAR — Cápsula flotante con vidrio
+   ============================================================ */
+.app-bar-custom {
+    max-width: 600px !important;
+    width: calc(100% - 32px) !important;
+    left: 50% !important;
+    right: auto !important;
+    top: 16px !important;
+    margin: 0 !important;
+    transform: translateX(-50%);
+    border-radius: 9999px !important;
+    background: var(--glass-bg) !important;
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    border: var(--glass-border) !important;
+    border-bottom: var(--glass-border) !important;
+    box-shadow: var(--shadow-lg), var(--shadow-glow) !important;
 }
 
-.card-description {
-    max-height: 0;
+/* ============================================================
+   TARJETAS (MudCard)
+   ============================================================ */
+.mud-card {
+    transition: var(--transition-spring);
+    border: 1px solid var(--mud-palette-lines-default);
+    border-radius: 16px !important;
     overflow: hidden;
-    transition: max-height 0.4s ease;
-}
-.card-hover:hover .card-description {
-    max-height: 200px;
+    background: var(--mud-palette-surface);
 }
 
-.animated-button {
-    transition: transform 0.3s ease, background-color 0.3s ease;
+.mud-card:hover {
+    transform: translateY(-4px) scale(1.01);
+    box-shadow: var(--shadow-lg), 0 0 0 1px var(--mud-palette-primary);
+    border-color: transparent;
 }
 
-.animated-button1 {
-    transition: transform 0.3s ease, background-color 0.3s ease;
+/* Tarjeta con efecto vidrio (para destacar) */
+.glass-card {
+    background: var(--glass-bg) !important;
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    border: var(--glass-border) !important;
 }
-.animated-button2 {
-    transition: transform 0.3s ease, background-color 0.3s ease;
+
+/* ============================================================
+   BOTONES — Cápsula con halo
+   ============================================================ */
+.mud-button {
+    border-radius: 9999px !important;
+    font-weight: 600;
+    text-transform: none;
+    transition: var(--transition-spring);
 }
-.card-hover:hover .animated-button {
+
+.mud-button:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 12px 25px -4px rgba(0, 51, 255, 0.35);
+}
+
+/* ============================================================
+   AVATAR — Anillo luminoso
+   ============================================================ */
+.mud-avatar {
+    transition: var(--transition-spring);
+    box-shadow: var(--shadow-sm);
+}
+
+.mud-avatar:hover {
+    transform: scale(1.06);
+    box-shadow: 0 0 0 2px var(--mud-palette-surface),
+        0 0 0 4px var(--mud-palette-primary);
+}
+
+/* ============================================================
+   DIVISORES — Línea sólida 1px
+   ============================================================ */
+.mud-divider {
+    background: var(--mud-palette-lines-default) !important;
+    height: 1px;
+    opacity: 1;
+}
+
+/* ============================================================
+   NAV MENU (Drawer)
+   ============================================================ */
+.nav-menu-custom {
+    padding: 0;
+}
+
+.nav-link-custom {
+    border-radius: 12px;
+    margin: 4px 8px;
+    font-weight: 500;
+    transition: var(--transition-spring);
+}
+
+.nav-link-custom:hover {
+    background: var(--mud-palette-surface-raised, rgba(255, 255, 255, 0.04));
+    transform: translateX(6px);
+    box-shadow: inset 3px 0 0 var(--mud-palette-primary);
+}
+
+.nav-link-custom.active {
+    background: linear-gradient(90deg,
+            rgba(0, 51, 255, 0.18),
+            transparent);
+    border-left: 3px solid var(--mud-palette-primary);
+}
+
+/* ============================================================
+   OVERLINE (nombres de sección del menú)
+   ============================================================ */
+.mud-typography-overline {
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 1.5px;
+    opacity: 0.7;
+}
+
+/* ============================================================
+   TIPOGRAFÍA
+   ============================================================ */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    letter-spacing: -0.5px;
+    font-weight: 700;
+}
+
+.section-title span {
+    background: linear-gradient(135deg,
+            var(--mud-palette-text-primary),
+            var(--mud-palette-primary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* ============================================================
+   DRAWER
+   ============================================================ */
+.custom-drawer {
+    background: var(--mud-palette-surface);
+    transition: var(--transition-smooth);
+}
+
+.custom-drawer::-webkit-scrollbar {
+    width: 6px;
+}
+
+.custom-drawer::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.custom-drawer::-webkit-scrollbar-thumb {
+    background: var(--mud-palette-gray-light);
+    border-radius: 3px;
+}
+
+.custom-drawer::-webkit-scrollbar-thumb:hover {
+    background: var(--mud-palette-gray);
+}
+
+/* ============================================================
+   MAIN CONTENT
+   ============================================================ */
+.mud-main-content {
+    background: var(--mud-palette-background);
+    transition: var(--transition-smooth);
+}
+
+/* ============================================================
+   SEARCH FIELD
+   ============================================================ */
+.search-field .mud-input-slot {
+    background: var(--mud-palette-background);
+    border-radius: 9999px;
+    transition: var(--transition-spring);
+}
+
+.search-field:hover .mud-input-slot {
+    background: var(--mud-palette-surface);
+    box-shadow: var(--shadow-md);
+}
+
+/* ============================================================
+   HOVER SCALE (iconos de la barra)
+   ============================================================ */
+.hover-scale {
+    transition: var(--transition-spring);
+}
+
+.hover-scale:hover {
     transform: scale(1.1);
-    background-color: #1976d2;
 }
 
-.card-hover:hover .animated-button1 {
-    transform: scale(1.1);
-    background-color: #dfa506;
+/* ============================================================
+   HERO SECTION (Index.razor) — Grid inclinado + spotlight
+   ============================================================ */
+.hero-tilted-container {
+    position: relative;
+    padding: 24px 0;
 }
 
-.card-hover:hover .animated-button2 {
-    transform: scale(1.1);
-    background-color:  #1976d2;
+.hero-tilted-container::before {
+    content: '';
+    position: absolute;
+    top: 10%;
+    left: 25%;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(0, 51, 255, 0.25) 0%, transparent 70%);
+    pointer-events: none;
+    filter: blur(40px);
+    z-index: 0;
 }
 
-.chart-animada {
-    opacity: 0;
-    transform: translateY(20px);
-    animation: fadeInUp 0.6s ease-out forwards;
+.hero-tilted-container>* {
+    position: relative;
+    z-index: 1;
 }
 
-@keyframes fadeInUp {
-    to {
-        opacity: 1;
-        transform: translateY(0);
+.hero-main-card {
+    background: linear-gradient(135deg, #0033FF 0%, #0d0d1f 100%) !important;
+    border-radius: 24px !important;
+    transform: perspective(1200px) rotateY(-3deg);
+    transition: var(--transition-spring);
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: var(--shadow-lg), 0 20px 60px -20px rgba(0, 51, 255, 0.5);
+    height: 100%;
+}
+
+.hero-main-card:hover {
+    transform: perspective(1200px) rotateY(0deg) translateY(-4px);
+}
+
+.hero-side-card {
+    background: var(--glass-bg) !important;
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    border: var(--glass-border) !important;
+    border-radius: 16px !important;
+    transition: var(--transition-spring);
+}
+
+.hero-side-card:hover {
+    transform: translateX(6px);
+    box-shadow: var(--shadow-glow);
+    border-color: rgba(0, 51, 255, 0.3) !important;
+}
+
+/* ============================================================
+   BENTO GRID (Index.razor — "¿Por qué elegirnos?")
+   ============================================================ */
+.bento-container {
+    background: var(--mud-palette-surface) !important;
+    border-radius: 24px !important;
+    position: relative;
+}
+
+.bento-card {
+    background: var(--mud-palette-surface-raised, #171717) !important;
+    border: 1px solid var(--mud-palette-lines-default) !important;
+    border-radius: 20px !important;
+    transition: var(--transition-spring);
+    height: 100%;
+    overflow: hidden;
+    position: relative;
+}
+
+.bento-card:hover {
+    border-color: var(--mud-palette-primary) !important;
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg), 0 0 30px -10px rgba(0, 51, 255, 0.4);
+}
+
+.bento-large {
+    background: linear-gradient(135deg, #171717 0%, #0a0a0a 100%) !important;
+}
+
+.bento-large::before {
+    content: '';
+    position: absolute;
+    top: -100px;
+    right: -100px;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(0, 51, 255, 0.4) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+.bento-icon-wrapper {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ============================================================
+   DASHBOARD — Fondo spotlight (usar en admindashboard.razor)
+   ============================================================ */
+.dashboard-spotlight {
+    position: relative;
+    overflow: hidden;
+}
+
+.dashboard-spotlight::before {
+    content: '';
+    position: absolute;
+    top: -20%;
+    left: 20%;
+    width: 800px;
+    height: 800px;
+    background: radial-gradient(circle, rgba(0, 51, 255, 0.15) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.dashboard-spotlight>* {
+    position: relative;
+    z-index: 1;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 960px) {
+    .search-field {
+        display: none !important;
+    }
+
+    .hero-main-card {
+        transform: none;
+    }
+
+    .app-bar-custom {
+        top: 8px !important;
     }
 }
-.full-screen {
+
+/* Botones de categoría con ancho/alto uniforme */
+.category-btn {
+    width: 220px !important;
+    /* ancho fijo para todos */
+    height: 48px !important;
+    /* alto fijo para todos */
+    padding: 0 16px !important;
+    display: inline-flex;
+}
+
+/* El texto interno se centra y trunca con "…" si no cabe */
+.category-btn .mud-button-label {
+    display: block;
     width: 100%;
-    height: 100vh; /* altura completa de la ventana */
-    overflow-y: auto; /* permite desplazamiento si hay mucho contenido */
-}´
-
-.nav{
-    background-color: var(--mud-palette-secondary)!important;
-
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
-/* Estilo para el enlace activo en el NavMenu */
-.active-nav-link {
-    background: linear-gradient(90deg, var(--mud-palette-primary) 0%, var(--mud-palette-primary-darken) 100%);
-    color: white !important;
-    border-radius: 8px;
-    margin: 4px 8px;
-}
-
-/* Efecto hover para los enlaces del menú */
-.mud-nav-link:hover {
-    background-color: var(--mud-palette-action-default-hover) !important;
-    border-radius: 8px;
-    margin: 4px 8px;
-}
-
-/* Ajustar el padding de los enlaces */
-.mud-nav-link {
-    padding: 8px 16px !important;
-    margin: 4px 8px;
-    border-radius: 8px;
-}
-
-    .hero-section {
-        background: linear-gradient(135deg, var(--mud-palette-primary) 0%, var(--mud-palette-secondary) 100%) !important;
-        color: white !important;
-    }
-    
-    /* Promo Section */
-    .promo-section {
-        background: var(--mud-palette-primary) !important;
-    }
-    
-    .promo-card {
-        transition: transform 0.3s ease, box-shadow 0.3s ease !important;
-        border: 2px solid var(--mud-palette-error-lighten) !important;
-    }
-    
-    .promo-card:hover {
-        transform: translateY(-5px) !important;
-        box-shadow: 0 10px 25px rgba(var(--mud-palette-error-rgb), 0.2) !important;
-    }
-    
-    /* Product Cards */
-    .product{
-    background-color: rgba(var(--mud-palette-primary), 0.2) !important;
-    }
-    .product-card {
-        transition: all 0.3s ease !important;
-        border: 2px solid transparent !important;
-       
-    }
-    
-    .product-card:hover {
-        transform: translateY(-8px) !important;
-        box-shadow: 0 15px 30px rgba(var(--mud-palette-primary-rgb), 0.15) !important;
-        border-color: var(--mud-palette-primary) !important;
-    }
-    
-    /* Section Titles */
-    .section-title {
-        position: relative;
-        padding-bottom: 15px;
-    }
-    
-    .section-title::after {
-        content: '';
-        position: absolute;
-        bottom: 0;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 100px;
-        height: 4px;
-        background: linear-gradient(90deg, var(--mud-palette-primary), var(--mud-palette-secondary));
-        border-radius: 2px;
-    }
-    
-    .section-title span {
-        background: linear-gradient(90deg, var(--mud-palette-primary), var(--mud-palette-secondary));
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-    }
-    
-    /* Benefits Section */
-    .benefits-section {
-        background: var(--mud-palette-surface) !important;
-    }
-    
-    .benefit-card {
-        transition: transform 0.3s ease !important;
-    }
-    
-    .benefit-card:hover {
-        transform: translateY(-5px) !important;
-    }
-    
-    /* Testimonials Section */
-    .testimonials-section {
-        background: var(--mud-palette-surface) !important;
-    }
-    
-    .testimonial-card {
-        border-left: 4px solid var(--mud-palette-primary) !important;
-        transition: all 0.3s ease !important;
-    }
-    
-    .testimonial-card:hover {
-        box-shadow: 0 8px 20px rgba(var(--mud-palette-primary-rgb), 0.1) !important;
-    }
-    
-    /* CTA Section */
-    .cta-section {
-        background: linear-gradient(135deg, var(--mud-palette-success) 0%, var(--mud-palette-info) 100%) !important;
-        color: white !important;
-    }
-    
-    /* Footer Section */
-    .footer-section {
-        background: var(--mud-palette-surface) !important;
-        color: var(--mud-palette-dark-text) !important;
-    }
-    
-    /* Badge Styles */
-    .mud-badge .mud-badge-standard {
-        box-shadow: 0 0 0 2px var(--mud-palette-surface);
-    }
-    
-    /* Button hover effects */
-    .mud-button-filled:hover {
-        transform: scale(1.05);
-        transition: transform 0.2s ease;
-    }
-

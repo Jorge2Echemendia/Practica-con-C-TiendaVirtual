@@ -153,7 +153,7 @@ if (isDevelopment)
 }
 else
 {
-    var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
+    var port = Environment.GetEnvironmentVariable("PORT") ?? "10000";
     builder.WebHost.UseUrls($"http://*:{port}");
 }
 

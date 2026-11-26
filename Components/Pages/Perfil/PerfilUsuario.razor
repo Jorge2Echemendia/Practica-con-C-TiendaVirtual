@@ -13,175 +13,442 @@
 @inject NavigationManager NavigationManager
 @using System
 
+<MudContainer MaxWidth="MaxWidth.Large" Class="mt-6 dashboard-spotlight">
 
-<MudPaper Class="pa-4" Elevation="4">
-    <MudText Typo="Typo.h4" Class="section-title"><span>Perfil de Usuario</span></MudText>
+    <!-- =========================================================
+         HERO DEL PERFIL
+         ========================================================= -->
+    <MudPaper Elevation="0" Class="hero-main-card pa-8 mb-6">
+        @if (usuario != null)
+        {
+            <div class="d-flex align-center flex-wrap" style="gap: 24px;">
+                <!-- Avatar con anillo luminoso -->
+                <MudAvatar Size="Size.Large"
+                           Style="height:120px; width:120px; flex-shrink:0;
+                                  box-shadow: 0 0 0 3px var(--mud-palette-surface), 0 0 0 6px var(--mud-palette-primary),
+                                              0 0 40px -10px rgba(0,51,255,0.6);">
+                    <MudImage Src="@usuario.Image" ObjectFit="ObjectFit.Cover" Style="width:100%; height:100%;" />
+                </MudAvatar>
 
+                <div style="flex:1; min-width: 220px;">
+                    <MudText Typo="Typo.h4" Style="color:white; font-weight:700; letter-spacing:-1px;">
+                        @usuario.Username
+                    </MudText>
+                    <MudText Typo="Typo.body1" Style="color: rgba(255,255,255,0.7);">
+                        @usuario.Email
+                    </MudText>
+                    <div class="d-flex flex-wrap mt-3" style="gap: 8px;">
+                        <MudChip T="string" Size="Size.Small" Color="Color.Primary" Variant="Variant.Filled"
+                                 Icon="@Icons.Material.Filled.Badge">
+                            @usuario.Rol
+                        </MudChip>
+                        <MudChip T="string" Size="Size.Small" Color="Color.Default" Variant="Variant.Outlined"
+                                 Icon="@Icons.Material.Filled.CalendarToday"
+                                 Style="color: rgba(255,255,255,0.8); border-color: rgba(255,255,255,0.3);">
+                            Desde @usuario.FechaRegistro?.ToShortDateString()
+                        </MudChip>
+                    </div>
+                </div>
+            </div>
+        }
+    </MudPaper>
+
+    <!-- =========================================================
+         EDITAR PERFIL
+         ========================================================= -->
     @if (usuario != null)
     {
-        <MudGrid>
-            <MudItem xs="12" sm="12" md="6">
-                <MudTextField @bind-Value="usuario.Username" Label="Nombre de usuario" />
-                <MudTextField @bind-Value="usuario.Email" Label="Correo electrónico" />
-                <MudFileUpload T="IBrowserFile" Class="py-2" OnFilesChanged="HandleUserImageUpload">
-                    <ActivatorContent>
-                        <MudButton Variant="Variant.Filled" Color="Color.Primary">
-                            Subir Imagen
-                        </MudButton>
-                    </ActivatorContent>
-                    <SelectedTemplate>
-                        @if (imagenUsuario != null)
-                        {
-                            <MudText>@imagenUsuario.Name</MudText>
-                        }
-                        else
-                        {
-                            <MudText>No se ha seleccionado imagen</MudText>
-                        }
-                    </SelectedTemplate>
-                </MudFileUpload>
-                <MudButton OnClick="GuardarUsuario" Color="Color.Primary">Guardar cambios</MudButton>
-            </MudItem>
+        <MudPaper Elevation="4" Class="pa-6 mb-6" Style="border-radius:20px;">
+            <MudText Typo="Typo.h6" Color="Color.Primary" Class="mb-4" Style="font-weight:600;">
+                <MudIcon Icon="@Icons.Material.Filled.Edit" Size="Size.Small" Class="mr-2" />
+                Editar perfil
+            </MudText>
 
-            <MudItem xs="12" sm="12" md="6" Class="d-flex flex-column align-center">
-                <MudAvatar Class="mb-2" Style="height:100px; width:30%; object-fit: contain; text-align: center;">
-                    <MudImage Src="@usuario.Image"></MudImage>
-                </MudAvatar />
-                <MudText Typo="Typo.subtitle1">Rol: @usuario.Rol</MudText>
-                <MudText Typo="Typo.subtitle2">Registrado: @usuario.FechaRegistro.Value.ToShortDateString()</MudText>
-            </MudItem>
-        </MudGrid>
-    }
-
-    <MudDivider Class="my-4" />
-    @if (usuario?.Rol == "Cliente")
-    {
-        <MudText Typo="Typo.h5">Tarjeta Virtual</MudText>
-        @if (tarjeta != null)
-        {
-            <MudTextField @bind-Value="tarjeta.Numero" Label="Número de tarjeta" />
-            <MudTextField @bind-Value="nuevaPassword" Label="Nueva contraseña" InputType="InputType.Password" />
-            <MudText>Saldo: $@tarjeta.Saldo</MudText>
-
-            <MudButton OnClick="ActualizarTarjeta" Color="Color.Primary">Actualizar tarjeta</MudButton>
-        }
-        else
-        {
-            <MudTextField @bind-Value="nuevoNumero" Label="Número de tarjeta" />
-            <MudTextField @bind-Value="nuevaPassword" Label="Contraseña" />
-            <MudButton OnClick="CrearTarjeta" Color="Color.Secondary">Crear tarjeta</MudButton>
-        }
-
-        <MudDivider Class="my-4" />
-
-        <MudText Typo="Typo.h5">Historial de Compras</MudText>
-        @if (notificaciones.Any())
-        {
-            @foreach (var n in notificaciones)
-            {
-                <MudAlert Severity="Severity.Info" Elevation="1" Class="mb-2">
-                    @n.Mensaje (@n.Fecha.Value.ToShortDateString())
-                    <MudButton OnClick="@(() => MarcarNotificacionComoLeida(n))" Color="Color.Secondary" Size="Size.Small"
-                        Class="ml-2">
-                        Marcar como leída
-                    </MudButton>
-                </MudAlert>
-            }
-        }
-        @if (compras.Any())
-        {
-            @foreach (var compra in compras)
-            {
-                <MudPaper Class="pa-2 my-2" Elevation="2">
-                    <MudText>Fecha: @compra.Fecha.Value.ToShortDateString()</MudText>
-                    <MudText>Total: $@compra.Total</MudText>
-                    <MudTextField Value="@compra.Coordenadas" Label="Coordenadas" Disabled="true" />
-                    <MudButton OnClick="@(() => GuardarDireccion(compra))" Color="Color.Primary" Size="Size.Small">Guardar dirección
-                    </MudButton>
-                </MudPaper>
-            }
-        }
-        else
-        {
-            <MudText>No hay compras registradas.</MudText>
-        }
-
-    }
-    @if(usuario?.Rol=="Repartidor")
-    {
-        <MudText Typo="Typo.h5">Panel de Repartidor</MudText>
-
-        @if (deliveryPerson != null)
-        {
-            <MudTextField @bind-Value="deliveryPerson.Vehiculo" Label="Vehículo asignado" />
-            <MudSelect T="string" Label="Estado actual" @bind-Value="deliveryPerson.Estado">
-                <MudSelectItem Value="@("Disponible")">Disponible</MudSelectItem>
-                <MudSelectItem Value="@("Ocupado")">Ocupado</MudSelectItem>
-                <MudSelectItem Value="@("Sinservicio")">Sinservicio</MudSelectItem>
-            </MudSelect>
-
-            <MudButton OnClick="GuardarDeliveryPerson" Color="Color.Primary">Guardar cambios</MudButton>
-
-            <MudDivider Class="my-4" />
-            <MudText Typo="Typo.h6">Entregas asignadas</MudText>
-
-            <MudSelect T="string" Label="Filtrar por estado" @bind-Value="estadoFiltro" Class="mb-4">
-                <MudSelectItem Value="@("Todos")">Todos</MudSelectItem>
-                <MudSelectItem Value="@("Pendiente")">Pendiente</MudSelectItem>
-                <MudSelectItem Value="@("Entregada")">Entregada</MudSelectItem>
-            </MudSelect>
-
-
-            @if (entregas.Any())
-            {
-                <MudText Typo="Typo.subtitle1" Class="mb-2">
-                    Total entregas: @entregas.Count
-                </MudText>
-                <MudText Typo="Typo.subtitle1" Class="mb-2">
-                    Entregas completadas:@entregas.Count(e => e.Check == "Entregada")
-                </MudText>
-                <MudText Typo="Typo.subtitle1" Class="mb-2">
-                    Entregas pendientes: @entregas.Count(e => e.Check != "Entregada")
-                </MudText>
-
-                @foreach (var entrega in entregas.Where(e =>
-                    (estadoFiltro == "Todos") ||
-                    (estadoFiltro != "Todos" && e.Check == estadoFiltro) ||
-                    (estadoFiltro == "Pendiente" && e.Check is null)))
-                {
-                    <MudPaper Class="pa-2 my-2" Elevation="2">
-                        <MudText>Cliente: @entrega.Cliente.User.Username</MudText>
-                        <MudText>Coorddenadas de la Direccion:@entrega.Lat,@entrega.Lat</MudText>
-                        <MudText>Direccion exacta de la entregada del producto:@entrega.Address</MudText>
-                        <MudText>Fecha: @entrega.Fecha.Value.ToShortDateString()</MudText>
-                        <MudText>Total: $@entrega.Total</MudText>
-                        <MudText>Estado: @entrega.Check</MudText>
-
-                        <MudStack Direction="Row" Spacing="2" Class="mt-2">
-                            @if (entrega.Check != "Entregada")
+            <MudGrid Spacing="3">
+                <MudItem xs="12" md="4">
+                    <MudTextField @bind-Value="usuario.Username" Label="Nombre de usuario"
+                                  Variant="Variant.Outlined" Adornment="Adornment.Start"
+                                  AdornmentIcon="@Icons.Material.Filled.Person" />
+                </MudItem>
+                <MudItem xs="12" md="4">
+                    <MudTextField @bind-Value="usuario.Email" Label="Correo electrónico"
+                                  Variant="Variant.Outlined" Adornment="Adornment.Start"
+                                  AdornmentIcon="@Icons.Material.Filled.Email" />
+                </MudItem>
+                <MudItem xs="12" md="4">
+                    <MudFileUpload T="IBrowserFile" OnFilesChanged="HandleUserImageUpload">
+                        <ActivatorContent>
+                            <MudButton Variant="Variant.Outlined" Color="Color.Primary" FullWidth="true"
+                                       StartIcon="@Icons.Material.Filled.Upload" Style="height:56px;">
+                                Subir imagen
+                            </MudButton>
+                        </ActivatorContent>
+                        <SelectedTemplate>
+                            @if (imagenUsuario != null)
                             {
-                                <MudButton OnClick="@(() => MarcarEntregaComoCompletada(entrega))" Color="Color.Success" Size="Size.Small">
-                                    Marcar como entregada
-                                </MudButton>
-                                <MudButton OnClick="@(() => AbrirMapa(entrega.Lat,entrega.Lon))" Color="Color.Info" Size="Size.Small">
-                                    Ver ruta en mapa
-                                </MudButton>
+                                <MudText Typo="Typo.caption">@imagenUsuario.Name</MudText>
                             }
                             else
                             {
-                                <MudText Color="Color.Success">Se completaron estas entregas.</MudText>
+                                <MudText Typo="Typo.caption" Color="Color.Secondary">Sin archivo</MudText>
                             }
-                        </MudStack>
-                    </MudPaper>
-                }
+                        </SelectedTemplate>
+                    </MudFileUpload>
+                </MudItem>
+            </MudGrid>
+
+            <div class="d-flex justify-end mt-4">
+                <MudButton OnClick="GuardarUsuario" Color="Color.Primary" Variant="Variant.Filled"
+                           StartIcon="@Icons.Material.Filled.Save">
+                    Guardar cambios
+                </MudButton>
+            </div>
+        </MudPaper>
+    }
+
+    <!-- =========================================================
+         CLIENTE — Tarjeta virtual + Historial
+         ========================================================= -->
+    @if (usuario?.Rol == "Cliente")
+    {
+        <MudPaper Elevation="4" Class="pa-6 mb-6" Style="border-radius:20px;">
+            <MudText Typo="Typo.h5" Color="Color.Primary" Class="mb-4" Style="font-weight:600;">
+                <MudIcon Icon="@Icons.Material.Filled.CreditCard" Size="Size.Small" Class="mr-2" />
+                Tarjeta Virtual
+            </MudText>
+
+            @if (tarjeta != null)
+            {
+                <!-- Tarjeta visual -->
+                <div style="max-width: 420px; margin: 0 auto 24px; background: linear-gradient(135deg, #0033FF 0%, #0d0d1f 100%);
+                            border-radius: 24px; padding: 28px; color: white;
+                            box-shadow: 0 20px 60px -20px rgba(0,51,255,0.5);
+                            border: 1px solid rgba(255,255,255,0.1);">
+                    <div class="d-flex justify-space-between align-center">
+                        <MudIcon Icon="@Icons.Material.Filled.CreditCard" Style="color:#99FFE4;" />
+                        <MudText Typo="Typo.caption" Style="letter-spacing:2px; opacity:0.8;">VIRTUAL</MudText>
+                    </div>
+                    <div class="mt-6">
+                        <MudText Typo="Typo.h5" Style="font-family: monospace; letter-spacing: 3px; font-weight:600;">
+                            **** **** **** @(tarjeta.Numero.ToString().Length > 4 ? tarjeta.Numero.ToString().Substring(tarjeta.Numero.ToString().Length - 4) : tarjeta.Numero.ToString())
+                        </MudText>
+                    </div>
+                    <div class="d-flex justify-space-between align-end mt-6">
+                        <div>
+                            <MudText Typo="Typo.caption" Style="opacity:0.7;">SALDO DISPONIBLE</MudText>
+                            <MudText Typo="Typo.h4" Style="color:#99FFE4; font-weight:700;">
+                                $@tarjeta.Saldo
+                            </MudText>
+                        </div>
+                        <MudText Typo="Typo.caption" Style="opacity:0.7;">@usuario.Username</MudText>
+                    </div>
+                </div>
+
+                <MudGrid Spacing="3">
+                    <MudItem xs="12" md="6">
+                        <MudTextField @bind-Value="tarjeta.Numero" Label="Número de tarjeta"
+                                      Variant="Variant.Outlined" />
+                    </MudItem>
+                    <MudItem xs="12" md="6">
+                        <MudTextField @bind-Value="nuevaPassword" Label="Nueva contraseña"
+                                      InputType="InputType.Password" Variant="Variant.Outlined" />
+                    </MudItem>
+                </MudGrid>
+                <div class="d-flex justify-end mt-3">
+                    <MudButton OnClick="ActualizarTarjeta" Color="Color.Primary" Variant="Variant.Filled"
+                               StartIcon="@Icons.Material.Filled.Save">
+                        Actualizar tarjeta
+                    </MudButton>
+                </div>
             }
             else
             {
-                <MudText>No tienes entregas asignadas.</MudText>
+                <MudPaper Class="bento-card pa-6 text-center" Elevation="0">
+                    <MudIcon Icon="@Icons.Material.Filled.CreditCardOff" Size="Size.Large"
+                             Style="color: #8F8F99;" />
+                    <MudText Typo="Typo.h6" Style="color:white;" Class="mt-3">No tienes tarjeta virtual</MudText>
+                    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-4">
+                        Crea una para poder realizar compras
+                    </MudText>
+                    <MudGrid Spacing="2" Justify="Justify.Center">
+                        <MudItem xs="12" sm="6">
+                            <MudTextField @bind-Value="nuevoNumero" Label="Número de tarjeta"
+                                          Variant="Variant.Outlined" />
+                        </MudItem>
+                        <MudItem xs="12" sm="6">
+                            <MudTextField @bind-Value="nuevaPassword" Label="Contraseña"
+                                          InputType="InputType.Password" Variant="Variant.Outlined" />
+                        </MudItem>
+                    </MudGrid>
+                    <MudButton OnClick="CrearTarjeta" Color="Color.Primary" Variant="Variant.Filled"
+                               Class="mt-3" StartIcon="@Icons.Material.Filled.AddCard">
+                        Crear tarjeta
+                    </MudButton>
+                </MudPaper>
             }
+        </MudPaper>
+
+        <!-- Notificaciones -->
+        @if (notificaciones.Any())
+        {
+            <MudPaper Elevation="4" Class="pa-6 mb-6" Style="border-radius:20px;">
+                <MudText Typo="Typo.h6" Color="Color.Warning" Class="mb-3" Style="font-weight:600;">
+                    <MudIcon Icon="@Icons.Material.Filled.Notifications" Size="Size.Small" Class="mr-2" />
+                    Notificaciones
+                </MudText>
+                @foreach (var n in notificaciones)
+                {
+                    <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Class="mb-2" Dense="true">
+                        <div class="d-flex justify-space-between align-center flex-wrap" style="gap:8px;">
+                            <div>
+                                <MudText Typo="Typo.body2">@n.Mensaje</MudText>
+                                <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                    @n.Fecha?.ToShortDateString()
+                                </MudText>
+                            </div>
+                            <MudButton OnClick="@(() => MarcarNotificacionComoLeida(n))"
+                                       Color="Color.Secondary" Size="Size.Small" Variant="Variant.Text"
+                                       StartIcon="@Icons.Material.Filled.Done">
+                                Leída
+                            </MudButton>
+                        </div>
+                    </MudAlert>
+                }
+            </MudPaper>
+        }
+
+        <!-- Historial de compras -->
+        <MudPaper Elevation="4" Class="pa-6 mb-6" Style="border-radius:20px;">
+            <MudText Typo="Typo.h5" Color="Color.Primary" Class="mb-4" Style="font-weight:600;">
+                <MudIcon Icon="@Icons.Material.Filled.History" Size="Size.Small" Class="mr-2" />
+                Historial de Compras
+            </MudText>
+
+            @if (compras.Any())
+            {
+                <MudGrid Spacing="3">
+                    @foreach (var compra in compras)
+                    {
+                        <MudItem xs="12" md="6">
+                            <MudPaper Class="bento-card pa-5" Elevation="0">
+                                <div class="d-flex justify-space-between align-center mb-3">
+                                    <div class="d-flex align-center">
+                                        <MudIcon Icon="@Icons.Material.Filled.ShoppingBag"
+                                                 Style="color:#99FFE4; margin-right:10px;" />
+                                        <MudText Typo="Typo.subtitle1" Style="color:white; font-weight:600;">
+                                            @compra.Fecha?.ToShortDateString()
+                                        </MudText>
+                                    </div>
+                                    <MudChip T="string" Size="Size.Small" Color="Color.Primary"
+                                             Variant="Variant.Filled">
+                                        $@compra.Total
+                                    </MudChip>
+                                </div>
+                                <MudDivider Class="my-2" />
+                                <div class="d-flex align-center mb-2" style="gap:8px;">
+                                    <MudIcon Icon="@Icons.Material.Filled.LocationOn" Size="Size.Small"
+                                             Color="Color.Secondary" />
+                                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                        @compra.Coordenadas
+                                    </MudText>
+                                </div>
+                                <MudButton OnClick="@(() => GuardarDireccion(compra))"
+                                           Color="Color.Primary" Variant="Variant.Outlined"
+                                           Size="Size.Small" FullWidth="true"
+                                           StartIcon="@Icons.Material.Filled.Save">
+                                    Guardar dirección
+                                </MudButton>
+                            </MudPaper>
+                        </MudItem>
+                    }
+                </MudGrid>
+            }
+            else
+            {
+                <MudPaper Class="bento-card pa-6 text-center" Elevation="0">
+                    <MudIcon Icon="@Icons.Material.Filled.Inventory2" Size="Size.Large"
+                             Style="color:#8F8F99;" />
+                    <MudText Typo="Typo.body1" Color="Color.Secondary" Class="mt-2">
+                        No hay compras registradas.
+                    </MudText>
+                </MudPaper>
+            }
+        </MudPaper>
+    }
+
+    <!-- =========================================================
+         REPARTIDOR — Stats + Entregas
+         ========================================================= -->
+    @if (usuario?.Rol == "Repartidor")
+    {
+        @if (deliveryPerson != null)
+        {
+            <MudPaper Elevation="4" Class="pa-6 mb-6" style="border-radius:20px;">
+                <MudText Typo="Typo.h5" Color="Color.Primary" Class="mb-4" Style="font-weight:600;">
+                    <MudIcon Icon="@Icons.Material.Filled.LocalShipping" Size="Size.Small" Class="mr-2" />
+                    Panel de Repartidor
+                </MudText>
+
+                <MudGrid Spacing="3">
+                    <MudItem xs="12" md="6">
+                        <MudTextField @bind-Value="deliveryPerson.Vehiculo" Label="Vehículo asignado"
+                                      Variant="Variant.Outlined"
+                                      Adornment="Adornment.Start"
+                                      AdornmentIcon="@Icons.Material.Filled.TwoWheeler" />
+                    </MudItem>
+                    <MudItem xs="12" md="6">
+                        <MudSelect T="string" Label="Estado actual" @bind-Value="deliveryPerson.Estado"
+                                   Variant="Variant.Outlined">
+                            <MudSelectItem Value="@("Disponible")">Disponible</MudSelectItem>
+                            <MudSelectItem Value="@("Ocupado")">Ocupado</MudSelectItem>
+                            <MudSelectItem Value="@("Sinservicio")">Sinservicio</MudSelectItem>
+                        </MudSelect>
+                    </MudItem>
+                </MudGrid>
+                <div class="d-flex justify-end mt-3">
+                    <MudButton OnClick="GuardarDeliveryPerson" Color="Color.Primary" Variant="Variant.Filled"
+                               StartIcon="@Icons.Material.Filled.Save">
+                        Guardar cambios
+                    </MudButton>
+                </div>
+            </MudPaper>
+
+            <!-- Stats -->
+            <MudGrid Spacing="3" Class="mb-6">
+                <MudItem xs="12" sm="4">
+                    <MudPaper Class="bento-card pa-5 text-center" Elevation="0">
+                        <MudIcon Icon="@Icons.Material.Filled.LocalShipping" Size="Size.Large"
+                                 Style="color:#0033FF;" />
+                        <MudText Typo="Typo.h3" Style="color:white; font-weight:700;" Class="mt-2">
+                            @entregas.Count
+                        </MudText>
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">TOTAL</MudText>
+                    </MudPaper>
+                </MudItem>
+                <MudItem xs="12" sm="4">
+                    <MudPaper Class="bento-card pa-5 text-center" Elevation="0">
+                        <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Size="Size.Large"
+                                 Style="color:#34d399;" />
+                        <MudText Typo="Typo.h3" Style="color:#34d399; font-weight:700;" Class="mt-2">
+                            @entregas.Count(e => e.Check == "Entregada")
+                        </MudText>
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">COMPLETADAS</MudText>
+                    </MudPaper>
+                </MudItem>
+                <MudItem xs="12" sm="4">
+                    <MudPaper Class="bento-card pa-5 text-center" Elevation="0">
+                        <MudIcon Icon="@Icons.Material.Filled.Schedule" Size="Size.Large"
+                                 Style="color:#fbbf24;" />
+                        <MudText Typo="Typo.h3" Style="color:#fbbf24; font-weight:700;" Class="mt-2">
+                            @entregas.Count(e => e.Check != "Entregada")
+                        </MudText>
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">PENDIENTES</MudText>
+                    </MudPaper>
+                </MudItem>
+            </MudGrid>
+
+            <!-- Lista de entregas -->
+            <MudPaper Elevation="4" Class="pa-6" style="border-radius:20px;">
+                <div class="d-flex justify-space-between align-center flex-wrap mb-4" style="gap:12px;">
+                    <MudText Typo="Typo.h6" Color="Color.Primary" Style="font-weight:600;">
+                        Entregas asignadas
+                    </MudText>
+                    <MudSelect T="string" Label="Filtrar" @bind-Value="estadoFiltro"
+                               Variant="Variant.Outlined" Dense="true" Style="min-width:200px;">
+                        <MudSelectItem Value="@("Todos")">Todos</MudSelectItem>
+                        <MudSelectItem Value="@("Pendiente")">Pendiente</MudSelectItem>
+                        <MudSelectItem Value="@("Entregada")">Entregada</MudSelectItem>
+                    </MudSelect>
+                </div>
+
+                @if (entregas.Any())
+                {
+                    <MudGrid Spacing="3">
+                        @foreach (var entrega in entregas.Where(e =>
+                            (estadoFiltro == "Todos") ||
+                            (estadoFiltro != "Todos" && e.Check == estadoFiltro) ||
+                            (estadoFiltro == "Pendiente" && e.Check is null)))
+                        {
+                            <MudItem xs="12" md="6">
+                                <MudPaper Class="bento-card pa-5" Elevation="0">
+                                    <div class="d-flex justify-space-between align-center mb-2">
+                                        <MudText Typo="Typo.subtitle1" Style="color:white; font-weight:600;">
+                                            <MudIcon Icon="@Icons.Material.Filled.Person" Size="Size.Small"
+                                                     Class="mr-2" Style="color:#0033FF;" />
+                                            @entrega.Cliente.User.Username
+                                        </MudText>
+                                        <MudChip T="string" Size="Size.Small"
+                                                 Color="@(entrega.Check == "Entregada" ? Color.Success : Color.Warning)"
+                                                 Variant="Variant.Filled">
+                                            @(entrega.Check ?? "Pendiente")
+                                        </MudChip>
+                                    </div>
+                                    <MudDivider Class="my-2" />
+                                    <div class="d-flex align-center mb-1" style="gap:8px;">
+                                        <MudIcon Icon="@Icons.Material.Filled.MyLocation" Size="Size.Small"
+                                                 Color="Color.Secondary" />
+                                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                            @entrega.Lat, @entrega.Lon
+                                        </MudText>
+                                    </div>
+                                    <div class="d-flex align-center mb-1" style="gap:8px;">
+                                        <MudIcon Icon="@Icons.Material.Filled.Home" Size="Size.Small"
+                                                 Color="Color.Secondary" />
+                                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                            @entrega.Address
+                                        </MudText>
+                                    </div>
+                                    <div class="d-flex justify-space-between mt-3">
+                                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                            @entrega.Fecha?.ToShortDateString()
+                                        </MudText>
+                                        <MudText Typo="Typo.subtitle2" Style="color:#99FFE4; font-weight:600;">
+                                            $@entrega.Total
+                                        </MudText>
+                                    </div>
+                                    <MudStack Direction="Row" Spacing="2" Class="mt-3">
+                                        @if (entrega.Check != "Entregada")
+                                        {
+                                            <MudButton OnClick="@(() => MarcarEntregaComoCompletada(entrega))"
+                                                       Color="Color.Success" Size="Size.Small"
+                                                       Variant="Variant.Filled"
+                                                       StartIcon="@Icons.Material.Filled.Check">
+                                                Entregada
+                                            </MudButton>
+                                            <MudButton OnClick="@(() => AbrirMapa(entrega.Lat, entrega.Lon))"
+                                                       Color="Color.Info" Size="Size.Small"
+                                                       Variant="Variant.Outlined"
+                                                       StartIcon="@Icons.Material.Filled.Map">
+                                                Ver ruta
+                                            </MudButton>
+                                        }
+                                        else
+                                        {
+                                            <MudText Color="Color.Success" Typo="Typo.caption">
+                                                <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Size="Size.Small" />
+                                                Completada
+                                            </MudText>
+                                        }
+                                    </MudStack>
+                                </MudPaper>
+                            </MudItem>
+                        }
+                    </MudGrid>
+                }
+                else
+                {
+                    <MudPaper Class="bento-card pa-6 text-center" Elevation="0">
+                        <MudIcon Icon="@Icons.Material.Filled.LocalShipping" Size="Size.Large"
+                                 Style="color:#8F8F99;" />
+                        <MudText Typo="Typo.body1" Color="Color.Secondary" Class="mt-2">
+                            No tienes entregas asignadas.
+                        </MudText>
+                    </MudPaper>
+                }
+            </MudPaper>
         }
     }
-</MudPaper>
+</MudContainer>
 
 @code {
     private User? usuario;
@@ -189,7 +456,7 @@
     private List<Compra> compras = new();
     private TarjetaFicticia? tarjeta;
     private IBrowserFile? imagenUsuario;
-    private string estadoFiltro = "";
+    private string estadoFiltro = "Todos";
     private int nuevoNumero;
     private string nuevaPassword = "";
     private DeliveryPerson? deliveryPerson;
@@ -200,36 +467,38 @@
     {
         var username = await UserContext.GetUsernameAsync();
         using var db = DbFactory.CreateDbContext();
-        usuario = await db.Users.Include(u => u.Cliente).ThenInclude(c => c.Tarjeta).FirstOrDefaultAsync(u => u.Username ==
-        username);
-        //Console.WriteLine($"IMAGEN:{usuario.Image}");
+        usuario = await db.Users.Include(u => u.Cliente).ThenInclude(c => c.Tarjeta)
+            .FirstOrDefaultAsync(u => u.Username == username);
+
         if (usuario != null)
         {
             notificaciones = await db.Set<Notificacion>()
-            .Where(n => n.UserId == usuario.Id && n.Leido == "No")
-            .OrderByDescending(n => n.Fecha)
-            .ToListAsync();
+                .Where(n => n.UserId == usuario.Id && n.Leido == "No")
+                .OrderByDescending(n => n.Fecha)
+                .ToListAsync();
 
             foreach (var n in notificaciones)
             {
-                Snackbar.Add($"{n.Mensaje} ({n.Fecha.Value.ToShortDateString()})", Severity.Info);
+                Snackbar.Add($"{n.Mensaje} ({n.Fecha?.ToShortDateString()})", Severity.Info);
             }
         }
 
         cliente = usuario?.Cliente;
         if (cliente != null)
         {
-
-            compras = await db.Compra.Where(c => c.ClienteId == cliente.Id && c.Check != "Entregada").ToListAsync();
+            compras = await db.Compra
+                .Where(c => c.ClienteId == cliente.Id && c.Check != "Entregada")
+                .ToListAsync();
             tarjeta = cliente.Tarjeta;
         }
+
         if (usuario?.Rol == "Repartidor")
         {
             deliveryPerson = await db.DeliveryPersons
-            .Include(dp => dp.Entregas)
-            .ThenInclude(c => c.Cliente)
-            .ThenInclude(cl => cl.User)
-            .FirstOrDefaultAsync(dp => dp.UserId == usuario.Id);
+                .Include(dp => dp.Entregas)
+                .ThenInclude(c => c.Cliente)
+                .ThenInclude(cl => cl.User)
+                .FirstOrDefaultAsync(dp => dp.UserId == usuario.Id);
 
             if (deliveryPerson != null)
             {
@@ -237,12 +506,14 @@
             }
         }
     }
+
     private async Task GuardarUsuario()
     {
         using var db = DbFactory.CreateDbContext();
         db.Users.Update(usuario!);
         await db.SaveChangesAsync();
     }
+
     private async Task GuardarDeliveryPerson()
     {
         using var db = DbFactory.CreateDbContext();
@@ -250,6 +521,7 @@
         await db.SaveChangesAsync();
         Snackbar.Add("Datos del repartidor actualizados", Severity.Success);
     }
+
     private async Task CrearTarjeta()
     {
         if (cliente != null)
@@ -257,48 +529,42 @@
             tarjeta = await TarjetaService.CrearTarjetaVirtualAsync(cliente.Id, nuevoNumero, nuevaPassword);
         }
     }
+
     private async Task GuardarDireccion(Compra compra)
     {
         using var db = DbFactory.CreateDbContext();
         db.Compra.Update(compra);
         await db.SaveChangesAsync();
-        Snackbar.Add("Direcion de la compra actualizada con exito", Severity.Success);
+        Snackbar.Add("Dirección de la compra actualizada con éxito", Severity.Success);
     }
 
     private async Task ActualizarTarjeta()
     {
-        if (tarjeta == null)
-            return;
+        if (tarjeta == null) return;
 
         tarjeta.TarjPassword = nuevaPassword;
-        Console.WriteLine($"Tarjeta:{tarjeta.TarjPassword}");
         await TarjetaService.ActualizarProductoAsync(tarjeta);
         Snackbar.Add("Tarjeta actualizada con éxito", Severity.Success);
     }
 
     private async Task HandleUserImageUpload(InputFileChangeEventArgs e)
     {
-        Console.WriteLine("Evento HandleUserImageUpload disparado");
         imagenUsuario = e.File;
-        Console.WriteLine($"Archivo seleccionado: {imagenUsuario?.Name}");
-
         try
         {
             if (imagenUsuario != null)
             {
-                using var stream = imagenUsuario.OpenReadStream(maxAllowedSize: 5 * 1024 * 1024); // 5MB
+                using var stream = imagenUsuario.OpenReadStream(maxAllowedSize: 5 * 1024 * 1024);
                 var url = await ImagenService.SubirImagenAsync(stream, imagenUsuario.Name);
                 usuario!.Image = url;
-                Console.WriteLine($"URL de imagen subida: {usuario.Image}");
             }
-
-            Console.WriteLine("✅ Operación de carga de imagen completada.");
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"❌ Error durante la carga de imagen: {ex.Message}");
+            Snackbar.Add($"Error al subir la imagen: {ex.Message}", Severity.Error);
         }
     }
+
     private async Task MarcarEntregaComoCompletada(Compra entrega)
     {
         entrega.Check = "Entregada";
@@ -307,96 +573,35 @@
         await db.SaveChangesAsync();
 
         Snackbar.Add("Entrega marcada como completada", Severity.Success);
-
-        // Notificar al cliente (solo si está en sesión actual)
-        var mensaje = $"Tu entrega del {entrega.Fecha.Value.ToShortDateString()} ha sido completada.";
-        Snackbar.Add(mensaje, Severity.Info);
+        Snackbar.Add($"Tu entrega del {entrega.Fecha?.ToShortDateString()} ha sido completada.", Severity.Info);
     }
+
     private async Task MarcarNotificacionComoLeida(Notificacion notificacion)
     {
-        try{
-        using var db = DbFactory.CreateDbContext();
-        var n = await db.Set<Notificacion>().FindAsync(notificacion.Id);
-        if (n != null)
-        {
-            n.Leido = "Sí";
-            await db.SaveChangesAsync();
-            notificaciones.Remove(notificacion);
-            Snackbar.Add("Notificación marcada como leída", Severity.Success);
-        }
-        }catch(Exception ex){       
-            Snackbar.Add($"No se pudo marcar la notificatión:{ex.Message}", Severity.Error);
-        }
-    }
-
-    public async Task<(double lat, double lon)> ObtenerCoordenadasDesdeOSM(string direccion)
-    {
         try
         {
-             direccion = await ObtenerDireccionDesdeOSM(23.131780, -82.358487);
-            Console.WriteLine(direccion);
-            direccion = "Corrales 303, Corrales Habana Vieja La Habana, Cuba";
-
-            var url =
-            $"https://nominatim.openstreetmap.org/search?q={Uri.EscapeDataString(direccion)}&format=json&addressdetails=1&limit=1";
-            Console.WriteLine($"url:{url}");
-            using var client = new HttpClient();
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("TuAppBlazor/1.0 (jorge2echemendia@gmail.com)");
-
-            var response = await client.GetStringAsync(url);
-            var json = JsonDocument.Parse(response);
-
-            if (json.RootElement.GetArrayLength() == 0)
-                throw new Exception("No se encontraron coordenadas para la dirección.");
-
-            var resultado = json.RootElement[0];
-            var lat = double.Parse(resultado.GetProperty("lat").GetString()!);
-            var lon = double.Parse(resultado.GetProperty("lon").GetString()!);
-            Console.WriteLine($"lat:{lat} y lon:{lon}");
-
-            return (23.130816, -82.359945);
-        }
-        catch (Exception ex)
-        {
-            Snackbar.Add($"No se pudo localizar la lat y lot: {ex.Message}", Severity.Error);
-            return (0, 0);
-        }
-    }
-
-    public async Task<string> ObtenerDireccionDesdeOSM(double lat, double lon)
-    {
-        try
-        {
-            var url = $"https://nominatim.openstreetmap.org/reverse?lat={lat}&lon={lon}&format=json&addressdetails=1";
-            using var client = new HttpClient();
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("TuAppBlazor/1.0 (jorge2echemendia@gmail.com)");
-
-            var response = await client.GetStringAsync(url);
-            var json = JsonDocument.Parse(response);
-
-            var address = json.RootElement.GetProperty("display_name").GetString();
-            return address ?? "Dirección no encontrada";
-        }
-        catch (Exception ex)
-        {
-            return $"Error: {ex.Message}";
-        }
-    }
-
-    private void AbrirMapa(double? lat,double? lon)
-    {
-         if (lat != null && lon != null)
-        {
-            try
+            using var db = DbFactory.CreateDbContext();
+            var n = await db.Set<Notificacion>().FindAsync(notificacion.Id);
+            if (n != null)
             {
-                 Console.WriteLine("hola1");
-                var url = $"https://www.google.com/maps/search/?api=1&query={lat},{lon}";
-                NavigationManager.NavigateTo(url, true);
+                n.Leido = "Sí";
+                await db.SaveChangesAsync();
+                notificaciones.Remove(notificacion);
+                Snackbar.Add("Notificación marcada como leída", Severity.Success);
             }
-            catch (Exception ex)
-            { Console.WriteLine("hola2");
-                Snackbar.Add($"No se pudo localizar la dirección: {ex.Message}", Severity.Error);
-            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"No se pudo marcar la notificación: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private void AbrirMapa(double? lat, double? lon)
+    {
+        if (lat != null && lon != null)
+        {
+            var url = $"https://www.google.com/maps/search/?api=1&query={lat},{lon}";
+            NavigationManager.NavigateTo(url, true);
         }
     }
 }

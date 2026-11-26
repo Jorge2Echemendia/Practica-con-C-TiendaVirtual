@@ -1,6 +1,6 @@
 ﻿@page "/carrito"
-@using TiendaVirtual.Service;
-@using TiendaVirtual.Model;
+@using TiendaVirtual.Service
+@using TiendaVirtual.Model
 @inject NavigationManager navigationManager
 @inject CarritoService carritoService
 @inject IJSRuntime JSRuntime
@@ -8,158 +8,304 @@
 @inject UserContextService UserContext
 @inject ProductoService productoService
 
-
 <PageTitle>Carrito</PageTitle>
 
-<MudLayout>
-    <MudMainContent>
-        <MudContainer Class="py-4 px-4 max-width-md mx-auto">
-            <MudText Typo="Typo.h3" GutterBottom="true" Align="Align.Center" Class="section-title"><span>Tu Carrito</span></MudText>
+<MudContainer MaxWidth="MaxWidth.Large" Class="mt-6 dashboard-spotlight">
 
-@if (itemsCarrito.Any())
-{
-                <MudText>Items en carrito: @itemsCarrito.Count</MudText>
-                <MudChart ChartType="ChartType.Bar" ChartSeries="@seriesAnimada" XAxisLabels="@labelsPie"
-                    ChartOptions="@options" Width="100%" Height="350px" />
+    <!-- =========================================================
+         HERO
+         ========================================================= -->
+    <MudPaper Elevation="0" Class="hero-main-card pa-8 mb-6">
+        <div class="d-flex justify-space-between align-center flex-wrap" style="gap:20px;">
+            <div>
+                <MudText Typo="Typo.h3" Style="color:white; font-weight:700; letter-spacing:-1px;">
+                    Tu <span style="color:#99FFE4;">Carrito</span>
+                </MudText>
+                <MudText Typo="Typo.body1" Style="color:rgba(255,255,255,0.7);">
+                    @(itemsCarrito.Any()
+                        ? $"{itemsCarrito.Count} producto(s) listos para comprar"
+                        : "Aún no has agregado productos")
+                </MudText>
+            </div>
+            @if (itemsCarrito.Any())
+            {
+                <MudChip T="string" Size="Size.Large" Color="Color.Primary" Variant="Variant.Filled"
+                         Icon="@Icons.Material.Filled.ShoppingCart">
+                    Total: $@total
+                </MudChip>
+            }
+        </div>
+    </MudPaper>
 
+    @if (itemsCarrito.Any())
+    {
+        <!-- =========================================================
+             GRÁFICO DE DISTRIBUCIÓN
+             ========================================================= -->
+        <MudPaper Elevation="0" Class="pa-6 mb-6"
+                  Style="border-radius:20px; background:var(--mud-palette-surface);
+                         border:1px solid var(--mud-palette-lines-default);">
+            <MudText Typo="Typo.h6" Style="color:white; font-weight:600;" Class="mb-3">
+                <MudIcon Icon="@Icons.Material.Filled.BarChart" Class="mr-2" Style="color:#99FFE4;" />
+                Distribución por producto
+            </MudText>
+            <MudChart ChartType="ChartType.Bar" ChartSeries="@seriesAnimada"
+                      XAxisLabels="@labelsPie" ChartOptions="@options"
+                      Width="100%" Height="320px" />
+        </MudPaper>
 
-                <MudTable T="ItemCarrito" Items="@itemsCarrito" Hover="true">
-                    <HeaderContent>
-                        <MudTh>Producto</MudTh>
-                        <MudTh>Precio Unitario</MudTh>
-                        <MudTh>Cantidad</MudTh>
-                        <MudTh>Total</MudTh>
-                    </HeaderContent>
-                    <RowTemplate>
-                        <MudTd DataLabel="Producto">@context.Producto.Nombre</MudTd>
-                        <MudTd DataLabel="Precio Unitario">
-                            @if (context.Producto.PrecioPromocional != null &&
-                                                    context.Producto.PrecioPromocional < context.Producto.Precio)
+        <!-- =========================================================
+             TABLA DE ITEMS
+             ========================================================= -->
+        <MudPaper Elevation="0" Class="pa-4 mb-6 bento-container">
+            <MudTable T="ItemCarrito" Items="@itemsCarrito" Hover="true" Elevation="0"
+                      Style="background:transparent;">
+                <HeaderContent>
+                    <MudTh>Producto</MudTh>
+                    <MudTh>Precio</MudTh>
+                    <MudTh>Cantidad</MudTh>
+                    <MudTh Align="Right">Subtotal</MudTh>
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd DataLabel="Producto">
+                        <div class="d-flex align-center" style="gap:12px;">
+                            @if (!string.IsNullOrEmpty(context.Producto?.ImagenUrl))
                             {
-                                <MudText Typo="Typo.body2" Style="text-decoration: line-through; color: gray;">
-                                    $@context.Producto.Precio
-                                </MudText>
-                                <MudText Typo="Typo.body2" Color="Color.Error">
-                                    $@context.Producto.PrecioPromocional
-                                </MudText>
+                                <img src="@context.Producto.ImagenUrl"
+                                     style="width:48px; height:48px; object-fit:cover;
+                                            border-radius:10px; border:1px solid var(--mud-palette-lines-default);" />
                             }
                             else
                             {
-                                <MudText Typo="Typo.body2">
-                                    $@context.Producto.Precio
-                                </MudText>
+                                <div style="width:48px; height:48px; border-radius:10px;
+                                            background:var(--mud-palette-surface-raised);
+                                            display:flex; align-items:center; justify-content:center;">
+                                    <MudIcon Icon="@Icons.Material.Filled.Image" Style="color:#8F8F99;" />
+                                </div>
                             }
-                        </MudTd>
-                        <MudTd DataLabel="Cantidad">@context.Cantidad</MudTd>
-                        <MudTd DataLabel="Total">$ @((context.Producto.Precio ?? 0) * context.Cantidad)</MudTd>
-                    </RowTemplate>
-                    <FooterContent>
-                        <MudTd ColSpan="3"><strong>Total General:</strong></MudTd>
-                        <MudTd><strong>$ @total</strong></MudTd>
-                    </FooterContent>
-                </MudTable>
-                @if(!istarjeta==false)
-                {
-                <MudButton OnClick="AbrirMapaCliente" Color="Color.Primary" Variant="Variant.Filled">
-                    Seleccionar ubicación en el mapa
-                </MudButton>
-                
-                <div id="map" style="height:400px; width:100%; display:none;"></div>
-                
-                <MudTextField Label="Latitud" @bind-Value="latitud" Disabled="true" Class="my-2" />
-                <MudTextField Label="Longitud" @bind-Value="longitud" Disabled="true" Class="my-2" />
-
-                
-                    <MudTextField @bind-Value="address"  Label="Escriba la dirección de la entrega"></MudTextField>
-                    <MudTextField @bind-Value="pinTarjeta" Label="PIN de la tarjeta" InputType="InputType.Password"
-                        MaxLength="5" Pattern="^\d{4,5}$" Immediate="true" Required="true"
-                        HelperText="Debe tener entre 4 y 5 dígitos" />
+                            <MudText Typo="Typo.subtitle1" Style="color:white; font-weight:600;">
+                                @context.Producto?.Nombre
+                            </MudText>
+                        </div>
+                    </MudTd>
+                    <MudTd DataLabel="Precio">
+                        @if (context.Producto?.PrecioPromocional != null &&
+                             context.Producto.PrecioPromocional < context.Producto.Precio)
+                        {
+                            <MudText Typo="Typo.caption" Style="text-decoration:line-through; color:#8F8F99;">
+                                $@context.Producto.Precio
+                            </MudText>
+                            <MudText Typo="Typo.subtitle1" Style="color:#34d399; font-weight:700;">
+                                $@context.Producto.PrecioPromocional
+                            </MudText>
                         }
-                    <MudButton OnClick="ConfirmarCompra" Color="Color.Success">Confirmar Compra</MudButton>
-            @if (recibo != null)
+                        else
+                        {
+                            <MudText Typo="Typo.subtitle1" Style="color:#99FFE4; font-weight:600;">
+                                $@context.Producto?.Precio
+                            </MudText>
+                        }
+                    </MudTd>
+                    <MudTd DataLabel="Cantidad">
+                        <MudChip T="string" Size="Size.Small" Color="Color.Default" Variant="Variant.Outlined">
+                            @context.Cantidad
+                        </MudChip>
+                    </MudTd>
+                    <MudTd DataLabel="Subtotal" Align="Right">
+                        @{
+                            var precioUnit = (context.Producto?.PrecioPromocional != null &&
+                                              context.Producto.PrecioPromocional < context.Producto.Precio)
+                                ? context.Producto.PrecioPromocional.Value
+                                : (context.Producto?.Precio ?? 0);
+                            var subtotal = precioUnit * context.Cantidad;
+                        }
+                        <MudText Typo="Typo.subtitle1" Style="color:white; font-weight:600;">
+                            $@subtotal
+                        </MudText>
+                    </MudTd>
+                </RowTemplate>
+                <FooterContent>
+                    <MudTd ColSpan="3" Align="Right">
+                        <strong style="color:white;">Total General:</strong>
+                    </MudTd>
+                    <MudTd Align="Right">
+                        <MudText Typo="Typo.h5" Style="color:#99FFE4; font-weight:700;">
+                            $@total
+                        </MudText>
+                    </MudTd>
+                </FooterContent>
+            </MudTable>
+        </MudPaper>
+
+        <!-- =========================================================
+             SECCIÓN DE CHECKOUT
+             ========================================================= -->
+        <MudPaper Elevation="0" Class="pa-6 bento-container">
+            <MudText Typo="Typo.h5" Style="color:white; font-weight:600;" Class="mb-4">
+                <MudIcon Icon="@Icons.Material.Filled.LocalShipping" Class="mr-2" Style="color:#0033FF;" />
+                Datos de la entrega
+            </MudText>
+
+            @if (istarjeta)
             {
-                        <MudPaper Class="mt-4 p-4">
-                            <MudText Typo="Typo.h6">Recibo de Compra</MudText>
-                            <MudText>Fecha: @recibo.Fecha.Value.ToShortDateString()</MudText>
-                            <MudText>Total: $@recibo.Total</MudText>
-                            <MudText>Código: @recibo.CodigoAutenticacion</MudText>
-                            <MudDivider Class="my-2" />
-                            <MudList T="ItemCarrito">
-                                @foreach (var item in recibo.Items)
-                                {
-                                    <MudListItem>
-                                        @item.Producto.Nombre - @item.Cantidad x $
-                                        @((item.Producto.PrecioPromocional != null && item.Producto.PrecioPromocional <
-                                                                    item.Producto.Precio)
-                                                                    ? item.Producto.PrecioPromocional
-                                                                    : item.Producto.Precio)
-                                    </MudListItem>
-                                }
-                            </MudList>
+                <MudGrid Spacing="3">
+                    <MudItem xs="12" md="6">
+                        <MudButton OnClick="AbrirMapaCliente" Color="Color.Primary" Variant="Variant.Filled"
+                                   FullWidth="true" StartIcon="@Icons.Material.Filled.Map">
+                            Seleccionar ubicación en el mapa
+                        </MudButton>
+                        <div id="map" style="height:400px; width:100%; display:none;" class="mt-3"></div>
+                    </MudItem>
+                    <MudItem xs="12" md="6">
+                        <MudTextField Label="Latitud" @bind-Value="latitud" Disabled="true"
+                                      Variant="Variant.Outlined" Class="mb-3" />
+                        <MudTextField Label="Longitud" @bind-Value="longitud" Disabled="true"
+                                      Variant="Variant.Outlined" Class="mb-3" />
+                        <MudTextField @bind-Value="address" Label="Dirección de la entrega"
+                                      Variant="Variant.Outlined" Class="mb-3"
+                                      Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Home" />
+                        <MudTextField @bind-Value="pinTarjeta" Label="PIN de la tarjeta"
+                                      InputType="InputType.Password"
+                                      MaxLength="5" Pattern="^\d{4,5}$" Immediate="true" Required="true"
+                                      Variant="Variant.Outlined"
+                                      HelperText="Debe tener entre 4 y 5 dígitos" />
+                    </MudItem>
+                </MudGrid>
 
-                            <MudButton OnClick="DescargarPdf" Color="Color.Primary" Class="mt-2">
-                                Descargar PDF
-                            </MudButton>
-                        </MudPaper>
-    }
-
-                }
-                else
-                {
-                <MudText>Items en carrito: @itemsCarrito.Count</MudText>
-                <MudAlert Severity="Severity.Info">
-                    <MudIcon Icon="@Icons.Material.Filled.ShoppingCart" />
-                    Tu carrito está vacío
+                <div class="d-flex justify-end mt-4">
+                    <MudButton OnClick="ConfirmarCompra" Color="Color.Success" Variant="Variant.Filled"
+                               Size="Size.Large" StartIcon="@Icons.Material.Filled.CheckCircle">
+                        Confirmar Compra
+                    </MudButton>
+                </div>
+            }
+            else
+            {
+                <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined"
+                          Icon="@Icons.Material.Filled.CreditCardOff">
+                    <MudText Typo="Typo.body1" Class="mb-2">
+                        Necesitas una tarjeta virtual para completar la compra.
+                    </MudText>
+                    <MudButton Href="/crear-tarjeta" Color="Color.Primary" Variant="Variant.Filled"
+                               Size="Size.Small" StartIcon="@Icons.Material.Filled.AddCard">
+                        Crear tarjeta
+                    </MudButton>
                 </MudAlert>
-                }
-</MudContainer>
-</MudMainContent>
-</MudLayout>
+            }
+        </MudPaper>
 
+        <!-- =========================================================
+             RECIBO (solo si la compra ya se realizó)
+             ========================================================= -->
+        @if (_chekBuy && recibo?.Items?.Any() == true)
+        {
+            <MudPaper Elevation="0" Class="pa-6 mt-6 bento-card">
+                <MudText Typo="Typo.h5" Style="color:#34d399; font-weight:600;" Class="mb-3">
+                    <MudIcon Icon="@Icons.Material.Filled.Receipt" Class="mr-2" />
+                    Recibo de Compra
+                </MudText>
+
+                <MudGrid Spacing="2" Class="mb-3">
+                    <MudItem xs="6" sm="3">
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">Fecha</MudText>
+                        <MudText Typo="Typo.body2" Style="color:white;">
+                            @(recibo.Fecha?.ToShortDateString() ?? "-")
+                        </MudText>
+                    </MudItem>
+                    <MudItem xs="6" sm="3">
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">Total</MudText>
+                        <MudText Typo="Typo.body2" Style="color:#99FFE4;">$@recibo.Total</MudText>
+                    </MudItem>
+                    <MudItem xs="12" sm="6">
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">Código</MudText>
+                        <MudText Typo="Typo.body2" Style="color:white; font-family:monospace;">
+                            @recibo.CodigoAutenticacion
+                        </MudText>
+                    </MudItem>
+                </MudGrid>
+
+                <MudDivider Class="my-3" />
+
+                @foreach (var item in recibo.Items)
+                {
+                    var precioItem = (item.Producto.PrecioPromocional != null &&
+                                      item.Producto.PrecioPromocional < item.Producto.Precio)
+                        ? item.Producto.PrecioPromocional.Value
+                        : item.Producto.Precio;
+                    <div class="d-flex justify-space-between mb-1">
+                        <MudText Typo="Typo.body2" Style="color:white;">
+                            @item.Producto.Nombre × @item.Cantidad
+                        </MudText>
+                        <MudText Typo="Typo.body2" Style="color:#99FFE4;">$@precioItem</MudText>
+                    </div>
+                }
+
+                <div class="d-flex justify-end mt-4">
+                    <MudButton OnClick="DescargarPdf" Color="Color.Primary" Variant="Variant.Filled"
+                               StartIcon="@Icons.Material.Filled.Download">
+                        Descargar PDF
+                    </MudButton>
+                </div>
+            </MudPaper>
+        }
+    }
+    else
+    {
+        <!-- =========================================================
+             CARRITO VACÍO
+             ========================================================= -->
+        <MudPaper Elevation="0" Class="pa-8 text-center bento-container">
+            <MudIcon Icon="@Icons.Material.Filled.ShoppingCart" Size="Size.Large" Style="color:#8F8F99;" />
+            <MudText Typo="Typo.h5" Style="color:white;" Class="mt-3">
+                Tu carrito está vacío
+            </MudText>
+            <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-4">
+                Agrega productos para comenzar a comprar
+            </MudText>
+            <MudButton Href="/productos" Color="Color.Primary" Variant="Variant.Filled"
+                       StartIcon="@Icons.Material.Filled.Store">
+                Explorar productos
+            </MudButton>
+        </MudPaper>
+    }
+</MudContainer>
 
 @code {
     private List<ItemCarrito> itemsCarrito = new();
-
     private ReciboCompra recibo = new();
     private Compra compra = new();
     private List<ChartSeries> seriesPie = new();
-    private string[] labelsPie;
+    private string[] labelsPie = Array.Empty<string>();
     private ChartOptions options = new()
     {
-        ChartPalette = new[] { "#FF5733", "#33FF57", "#3357FF", "#FF33A1", "#FFD133", "#33FFF6" } // colores únicos
+        ChartPalette = new[] { "#0033FF", "#99FFE4", "#34d399", "#fbbf24", "#f87171", "#60a5fa" }
     };
     public decimal total;
     private int clienteId;
-
     private bool istarjeta;
     private bool _datosCargados = false;
-
     private bool isAuthenticatedAdmin = false;
     private bool _chekBuy = false;
-    private List<ChartSeries> seriesAnimada = new(); // Se usará para mostrar la animación
-    private List<ChartSeries> seriesCompleta = new(); // Datos completos
+    private List<ChartSeries> seriesAnimada = new();
     private string pinTarjeta = "";
-
     private double? latitud;
     private double? longitud;
+    private string? address;
 
-    private string ? address;
-
-[JSInvokable]
-public void SetCoordinates(double lat, double lng)
-{
-    try
+    [JSInvokable]
+    public void SetCoordinates(double lat, double lng)
     {
-        Console.WriteLine($"SetCoordinates invocado: Lat={lat}, Lng={lng}");
-        latitud = lat;
-        longitud = lng;
-        InvokeAsync(StateHasChanged);
+        try
+        {
+            latitud = lat;
+            longitud = lng;
+            InvokeAsync(StateHasChanged);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error en SetCoordinates: {ex.Message}");
+        }
     }
-    catch (Exception ex)
-    {
-        Console.WriteLine($"Error en SetCoordinates: {ex.Message}");
-    }
-}
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -177,22 +323,21 @@ public void SetCoordinates(double lat, double lng)
                     Snackbar.Add("No se pudo obtener el ID del cliente", Severity.Error);
                     return;
                 }
-
                 clienteId = idNullable.Value;
             }
 
             itemsCarrito = carritoService.GetItemsCarrito(clienteId)
-            .Where(i => i.ClientId == clienteId).ToList();
+                .Where(i => i.ClientId == clienteId).ToList();
 
             istarjeta = await carritoService.GetItemsTarjeta(clienteId);
-            Console.WriteLine($"istarjeta:{istarjeta}");
 
             CalcularTotalYGraficos();
             await AnimarGrafica();
 
-            StateHasChanged(); // Forzar renderizado con datos cargados
+            StateHasChanged();
         }
     }
+
     private void CalcularTotalYGraficos()
     {
         total = 0;
@@ -205,13 +350,12 @@ public void SetCoordinates(double lat, double lng)
             {
                 var nombre = item.Producto.Nombre;
                 var precioFinal = item.Producto.PrecioPromocional != null &&
-                item.Producto.PrecioPromocional < item.Producto.Precio
-                ? item.Producto.PrecioPromocional
-                : item.Producto.Precio;
+                                  item.Producto.PrecioPromocional < item.Producto.Precio
+                    ? item.Producto.PrecioPromocional
+                    : item.Producto.Precio;
 
                 var totalItem = (precioFinal ?? 0) * item.Cantidad;
                 total += totalItem;
-
                 etiquetas.Add(nombre);
 
                 seriesPie.Add(new ChartSeries
@@ -221,79 +365,73 @@ public void SetCoordinates(double lat, double lng)
                 });
             }
         }
-
-        labelsPie = new[] { "Total por producto" }; // eje X común para todas las barras
+        labelsPie = new[] { "Total por producto" };
     }
 
     private async Task AnimarGrafica()
     {
         seriesAnimada.Clear();
-
-        var seriesFinal = seriesPie;
-        if (seriesFinal == null || seriesFinal.Count == 0)
+        if (seriesPie == null || seriesPie.Count == 0)
             return;
 
-        // Inicializar las series animadas con valores en cero
-        foreach (var serie in seriesFinal)
+        foreach (var serie in seriesPie)
         {
             seriesAnimada.Add(new ChartSeries
             {
                 Name = serie.Name,
-                Data = new double[serie.Data.Length] // Inicialmente en cero
+                Data = new double[serie.Data.Length]
             });
         }
 
         int pasos = 15;
         for (int paso = 1; paso <= pasos; paso++)
         {
-            for (int i = 0; i < seriesFinal.Count; i++)
+            for (int i = 0; i < seriesPie.Count; i++)
             {
-                var destino = seriesFinal[i].Data[0];
-                var valorActual = destino * paso / pasos;
-                seriesAnimada[i].Data[0] = valorActual;
+                var destino = seriesPie[i].Data[0];
+                seriesAnimada[i].Data[0] = destino * paso / pasos;
             }
-
             StateHasChanged();
-            await Task.Delay(100); // Velocidad de animación
+            await Task.Delay(80);
         }
     }
 
     private async Task ConfirmarCompra()
     {
-
         if (!istarjeta)
+        {
+            Snackbar.Add("No posee tarjeta asociada", Severity.Error, config =>
             {
-                Snackbar.Add("No posee tarjeta asociada", Severity.Error, config =>
+                config.RequireInteraction = true;
+                config.Action = "Ir a crear tarjeta";
+                config.ActionColor = Color.Primary;
+                config.OnClick = _ =>
                 {
-                    config.RequireInteraction = true;
-                    config.Action = "Ir a crear tarjeta";
-                    config.ActionColor = Color.Primary;
-                    config.OnClick = snackbar =>
-    {
                     navigationManager.NavigateTo("/crear-tarjeta");
                     return Task.CompletedTask;
                 };
-                });
-                return;
-            }
-        
-        if (latitud is null || longitud is null)
-    {
-      Snackbar.Add("Seleccione la ubicación en el mapa para continuar.", Severity.Warning);
-      return;
-    }
-    compra.Lat=latitud;
-    compra.Lon=longitud;
+            });
+            return;
+        }
 
-    if (string.IsNullOrWhiteSpace(pinTarjeta))
+        if (latitud is null || longitud is null)
         {
-            Snackbar.Add("Por favor, ingrese la direccion de la entrega.", Severity.Warning);
+            Snackbar.Add("Seleccione la ubicación en el mapa para continuar.", Severity.Warning);
+            return;
+        }
+        compra.Lat = latitud;
+        compra.Lon = longitud;
+
+        // FIX: el primero debe validar address, no pinTarjeta
+        if (string.IsNullOrWhiteSpace(address))
+        {
+            Snackbar.Add("Por favor, ingrese la dirección de la entrega.", Severity.Warning);
             return;
         }
 
         if (string.IsNullOrWhiteSpace(pinTarjeta))
         {
-            Snackbar.Add("Por favor, ingrese el pin de la tarjeta antes de confirmar la compra.", Severity.Warning);
+            Snackbar.Add("Por favor, ingrese el PIN de la tarjeta antes de confirmar la compra.", Severity.Warning);
             return;
         }
 
@@ -302,7 +440,6 @@ public void SetCoordinates(double lat, double lng)
             foreach (var item in itemsCarrito)
             {
                 bool exito = await productoService.ValidarStockAsync(item.Producto.Id, item.Cantidad);
-                Console.WriteLine($"{exito}");
                 if (!exito)
                 {
                     Snackbar.Add($"No hay suficiente stock para el producto {item.Producto.Nombre}", Severity.Error);
@@ -310,14 +447,12 @@ public void SetCoordinates(double lat, double lng)
                 }
             }
 
-            // Reducir stock ahora que se confirmó
             foreach (var item in itemsCarrito)
             {
                 await productoService.ReducirStockAsync(item.Producto.Id, item.Cantidad);
             }
 
-            recibo = await carritoService.ProcesarCompraAsync(clienteId, compra.Lat,compra.Lon, pinTarjeta,address);
-
+            recibo = await carritoService.ProcesarCompraAsync(clienteId, compra.Lat, compra.Lon, pinTarjeta, address);
             _chekBuy = true;
 
             Snackbar.Add("Compra realizada con éxito", Severity.Success);
@@ -329,32 +464,30 @@ public void SetCoordinates(double lat, double lng)
     }
 
     private async Task AbrirMapaCliente()
-{
-    try
     {
-        Console.WriteLine("AbrirMapaCliente invocado desde Blazor.");
-        var dotnetHelper = DotNetObjectReference.Create(this);
-        await JSRuntime.InvokeVoidAsync("mostrarMapa", dotnetHelper);
+        try
+        {
+            var dotnetHelper = DotNetObjectReference.Create(this);
+            await JSRuntime.InvokeVoidAsync("mostrarMapa", dotnetHelper);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error al abrir mapa: {ex.Message}");
+            Snackbar.Add("No se pudo cargar el mapa", Severity.Error);
+        }
     }
-    catch (Exception ex)
-    {
-        Console.WriteLine($"Error al abrir mapa: {ex.Message}");
-    }
-}
+
     private async Task DescargarPdf()
     {
         if (!_chekBuy)
         {
-            Snackbar.Add($"Para descargar el recibo primero debe realizar la compra", Severity.Error);
-
+            Snackbar.Add("Para descargar el recibo primero debe realizar la compra", Severity.Error);
             return;
         }
         if (recibo == null) return;
 
         var pdfBytes = carritoService.GenerarReciboPdf(recibo);
-        Console.WriteLine($"PDF generado: {pdfBytes?.Length} bytes");
         var base64 = Convert.ToBase64String(pdfBytes);
         await JSRuntime.InvokeVoidAsync("descargarArchivoPdf", base64, "recibo.pdf");
-
     }
 }

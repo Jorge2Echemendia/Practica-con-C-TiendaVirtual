@@ -9,41 +9,71 @@
 @inject ISnackbar Snackbar
 @inject IJSRuntime JSRuntime
 @inject NavigationManager navigationManager
-
 @inject CategoriaService CategoriaService
 
 <PageTitle>Productos</PageTitle>
- <MudPaper Color="Color.Primary" Style="width:100%; min-height:100vh; padding: 0;"> 
-<MudContainer MaxWidth="MaxWidth.Large" Class="mt-4">
-    <MudText Typo="Typo.h3" Align="Align.Center" Class="mb-6 section-title" > <span>Explora los Productos por Categoría </span></MudText>
 
-    <!-- Resumen del carrito -->
-    <MudAlert Severity="Severity.Info" Variant="Variant.Filled" Class="mb-4">
-        Tienes <strong>@itemsCarrito.Count</strong> producto diferente en tu carrito.
-    </MudAlert>
+<MudContainer MaxWidth="MaxWidth.Large" Class="mt-6 dashboard-spotlight">
 
-    <!-- Barra de navegación de categorías -->
-    <MudPaper Class="d-flex justify-center pa-4 mb-4" Elevation="1">
-        @foreach (var categoria in categorias)
-        {
-            <MudButton Variant="Variant.Outlined" Color="Color.Secondary" Class="mx-2"
-                OnClick="@(() => MostrarProductosPorCategoria(categoria))">
-                @categoria.Nombre
-            </MudButton>
-        }
+    <!-- =========================================================
+         HERO
+         ========================================================= -->
+    <MudPaper Elevation="0" Class="hero-main-card pa-8 mb-6">
+        <div class="d-flex justify-space-between align-center flex-wrap" style="gap:20px;">
+            <div>
+                <MudText Typo="Typo.h3" Style="color:white; font-weight:700; letter-spacing:-1px;">
+                    Explora por <span style="color:#99FFE4;">Categoría</span>
+                </MudText>
+                <MudText Typo="Typo.body1" Style="color:rgba(255,255,255,0.7);">
+                    Encuentra lo que buscas con las mejores ofertas del mercado
+                </MudText>
+            </div>
+            <MudChip T="string" Size="Size.Large" Color="Color.Primary" Variant="Variant.Filled"
+                     Icon="@Icons.Material.Filled.ShoppingCart">
+                @itemsCarrito.Count en carrito
+            </MudChip>
+        </div>
     </MudPaper>
 
-    <!-- Carrusel de categorías -->
-    <MudPaper Elevation="3" Class="pa-8 mb-8" Style="background-color:#958BDF2A;">
-        <MudCarousel TData="object" Style="height:300px;" AutoCycle="true">
+    <!-- =========================================================
+         BARRA DE CATEGORÍAS (pills)
+         ========================================================= -->
+    <MudPaper Elevation="0" Class="pa-4 mb-6"
+              Style="border-radius:20px; background: var(--mud-palette-surface);
+        border: 1px solid var(--mud-palette-lines-default);">
+        <div class="d-flex flex-wrap justify-center" style="gap:12px;">
+            @foreach (var categoria in categorias)
+            {
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary"
+                           StartIcon="@Icons.Material.Filled.Category"
+                           OnClick="@(() => MostrarProductosPorCategoria(categoria))">
+                    @categoria.Nombre
+                </MudButton>
+            }
+        </div>
+    </MudPaper>
+
+    <!-- =========================================================
+         CARRUSEL DE CATEGORÍAS
+         ========================================================= -->
+    <MudPaper Elevation="0" Class="pa-6 mb-6 bento-container">
+        <MudText Typo="Typo.h5" Align="Align.Center" Class="mb-4 section-title">
+            <span>Categorías destacadas</span>
+        </MudText>
+
+        <MudCarousel TData="object" Style="height:320px;" AutoCycle="true">
             @foreach (var categoria in categorias)
             {
                 <MudCarouselItem>
-                    <MudCard Class="mx-auto" Style="width:500px;">
-                        <MudCardMedia Image="@categoria.ImagenUrl" Style="height:180px;ma-8" />
+                    <MudCard Class="glass-card mx-auto"
+                             Style="width:100%; max-width:460px; height:100%;">
+                        <MudCardMedia Image="@categoria.ImagenUrl"
+                                      Style="height:200px; object-fit:cover;" />
                         <MudCardContent Class="d-flex justify-center">
                             <MudButton Variant="Variant.Filled" Color="Color.Primary"
-                                OnClick="@(() => MostrarProductosPorCategoria(categoria))">
+                                       Class="category-btn"
+                                       title="@categoria.Nombre"
+                                       OnClick="@(() => MostrarProductosPorCategoria(categoria))">
                                 @categoria.Nombre
                             </MudButton>
                         </MudCardContent>
@@ -53,145 +83,200 @@
         </MudCarousel>
     </MudPaper>
 
-    <!-- Productos destacados -->
-    <MudText Typo="Typo.h5" Class="mb-6 ;py-8">Productos Destacados</MudText>
-    <MudGrid>
+    <!-- =========================================================
+         PRODUCTOS DESTACADOS
+         ========================================================= -->
+    <MudText Typo="Typo.h5" Class="mb-4 section-title" Align="Align.Center">
+        <span>Productos Destacados</span>
+    </MudText>
+
+    <MudGrid Spacing="3">
         @foreach (var producto in productos.Take(4))
         {
-            <MudGridItem Xs="12" Sm="6" Md="3">
-                <MudCard Class="ma-4 card-hover">
-                    <MudCardMedia Image="@producto.ImagenUrl" Class="card-image" Style="height:150px;" />
+            <MudItem xs="12" sm="6" md="3">
+                <MudCard Style="height:100%;">
+                    <MudCardMedia Image="@producto.ImagenUrl"
+                                  Style="height:160px; object-fit:cover;" />
                     <MudCardContent>
-                        <MudText Typo="Typo.h6">@producto.Nombre</MudText>
+                        <MudText Typo="Typo.h6" Style="color:white; font-weight:600;">
+                            @producto.Nombre
+                        </MudText>
                         @if (producto.PrecioPromocional != null && producto.PrecioPromocional < producto.Precio)
                         {
-                            <MudText Typo="Typo.body2" Style="text-decoration: line-through; color: gray;">
+                            <MudText Typo="Typo.body2"
+                                     Style="text-decoration:line-through; color:#8F8F99;">
                                 $@producto.Precio
                             </MudText>
-                            <MudText Typo="Typo.h6" Color="Color.Error">
-                                Precio Promoción: $@producto.PrecioPromocional
-                            </MudText>
+                            <MudChip T="string" Size="Size.Small" Color="Color.Error"
+                                     Variant="Variant.Filled" Icon="@Icons.Material.Filled.LocalOffer">
+                                $@producto.PrecioPromocional
+                            </MudChip>
                         }
                         else
                         {
-                            <MudText Typo="Typo.h6">
+                            <MudText Typo="Typo.h6" Style="color:#99FFE4; font-weight:700;">
                                 $@producto.Precio
                             </MudText>
                         }
                     </MudCardContent>
                 </MudCard>
-            </MudGridItem>
+            </MudItem>
         }
     </MudGrid>
 
-    @if (FiltrarPorBusqueda().Any() || mostrarDialogo ==false )
-    {
-    <!-- Diálogo de productos por categoría -->
+    <!-- =========================================================
+         DIÁLOGO DE PRODUCTOS POR CATEGORÍA
+         ========================================================= -->
     <MudDialog @bind-Visible="mostrarDialogo" Options="dialogOptions">
+        <TitleContent>
+            <div class="d-flex align-center" style="gap:12px;">
+                <MudIcon Icon="@Icons.Material.Filled.Category"
+                         Style="color:#99FFE4;" />
+                <MudText Typo="Typo.h5" Style="color:white; font-weight:600;">
+                    @categoriaSeleccionada
+                </MudText>
+            </div>
+        </TitleContent>
         <DialogContent>
-            <MudText Typo="Typo.h5" Class="py-8">Productos de @categoriaSeleccionada</MudText>
+            <MudTextField @bind-Value="busqueda"
+                          Placeholder="Buscar producto..."
+                          Variant="Variant.Outlined"
+                          Adornment="Adornment.Start"
+                          AdornmentIcon="@Icons.Material.Filled.Search"
+                          Immediate="true"
+                          Class="mb-4" />
 
-            <!-- Buscador -->
-            <MudTextField @bind-Value="busqueda" Placeholder="Buscar producto..." Adornment="Adornment.Start"
-                AdornmentIcon="@Icons.Material.Filled.Search" Class="mb-14 ;py-8" />
-
-            
-                <MudGrid>
+            @if (FiltrarPorBusqueda().Any())
+            {
+                <MudGrid Spacing="3">
                     @foreach (var producto in FiltrarPorBusqueda())
                     {
                         var cantidad = ObtenerCantidadEnCarrito(producto);
-                        <MudGridItem Xs="12" Sm="12" Md="4">
-                            <MudCard Class="ma-2 card-hover justify-center" Style="width:250px">
-                                <MudCardMedia Image="@producto.ImagenUrl" Class="card-image pa-12"
-                                    Style="height:150px; width:100%; object-fit: contain; text-align: center;" />
-                                <MudCardContent Class="mb-18">
-                                    <MudText Typo="Typo.h5" Style="font-weight: bold;">@producto.Nombre</MudText>
-                                    @if (producto.PrecioPromocional != null && producto.PrecioPromocional < producto.Precio)
-                                    {
-                                        <MudText Typo="Typo.body2" Style="text-decoration: line-through; color: gray;">
-                                            $@producto.Precio
+                        <MudItem xs="12" sm="6" md="4">
+                            <MudCard Style="height:100%;">
+                                <MudCardMedia Image="@producto.ImagenUrl"
+                                              Style="height:160px; object-fit:contain; background:#0a0a0a;" />
+                                <MudCardContent>
+                                    <div class="d-flex justify-space-between align-center mb-1">
+                                        <MudText Typo="Typo.h6" Style="color:white; font-weight:600;">
+                                            @producto.Nombre
                                         </MudText>
-                                        <MudText Typo="Typo.h6" Color="Color.Error">
-                                            Precio Promoción: $@producto.PrecioPromocional
-                                        </MudText>
-                                    }
-                                    else
-                                    {
-                                        <MudText Typo="Typo.h6">
-                                            $@producto.Precio
-                                        </MudText>
-                                    }
-                                    <MudText Typo="Typo.body1" Class="card-description">@producto.Descripcion</MudText>
-                                </MudCardContent>
-
-                                <MudCardActions Class="d-flex mud-width-full align-center mr-2">
-                                    @if (isAuthenticatedAdmin || isAuthenticatedAdmin) { }
-                                    else
-                                    {
                                         @if (producto.CantidadProducto > 0)
                                         {
-                                            <MudButton OnClick="@(() => AgregarProductoAlCarrito(producto))"
-                                                Class="animated-button ml-4" Color="@(cantidad > 0 ? Color.Error : Color.Primary)">
-                                                <MudIcon Icon="@Icons.Material.Filled.ShoppingCart" />
-                                                @(cantidad > 0 ? $"En Carrito({cantidad})" : "Agregar")
-                                            </MudButton>
-                                            <MudButton OnClick="@(() => EliminarProductoAlCarrito(producto))"
-                                                Class="animated-button ml-4" Color="@(cantidad >= 1 ? Color.Error : Color.Primary)">
-                                                <MudIcon Icon="@Icons.Material.Filled.RemoveShoppingCart" />
-                                                Quitar
-                                            </MudButton>
+                                            <MudChip T="string" Size="Size.Small" Color="Color.Success"
+                                                     Variant="Variant.Outlined">
+                                                @producto.CantidadProducto
+                                            </MudChip>
                                         }
                                         else
                                         {
-                                            <MudText Typo="Typo.caption" Color="Color.Warning" Style="text-align: center;">
-                                                Este producto no posee más artículos disponibles ahora mismo.
-                                            </MudText>
-
+                                            <MudChip T="string" Size="Size.Small" Color="Color.Warning"
+                                                     Variant="Variant.Outlined">
+                                                Agotado
+                                            </MudChip>
                                         }
+                                    </div>
 
-                                        <MudSpacer />
+                                    @if (producto.PrecioPromocional != null && producto.PrecioPromocional < producto.Precio)
+                                    {
+                                        <MudText Typo="Typo.body2"
+                                                 Style="text-decoration:line-through; color:#8F8F99;">
+                                            $@producto.Precio
+                                        </MudText>
+                                        <MudText Typo="Typo.h6" Style="color:#34d399; font-weight:700;">
+                                            $@producto.PrecioPromocional
+                                        </MudText>
+                                    }
+                                    else
+                                    {
+                                        <MudText Typo="Typo.h6" Style="color:#99FFE4; font-weight:700;">
+                                            $@producto.Precio
+                                        </MudText>
+                                    }
+
+                                    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-2"
+                                             Style="height:40px; overflow:hidden;">
+                                        @producto.Descripcion
+                                    </MudText>
+                                </MudCardContent>
+
+                                <MudCardActions>
+                                    @if (isAuthenticatedAdmin)
+                                    {
+                                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                            Vista de administrador
+                                        </MudText>
+                                    }
+                                    else if (producto.CantidadProducto > 0)
+                                    {
+                                        <div class="d-flex" style="gap:8px;">
+                                            <MudButton OnClick="@(() => AgregarProductoAlCarrito(producto))"
+                                                       Color="Color.Primary"
+                                                       Variant="@(cantidad > 0 ? Variant.Outlined : Variant.Filled)"
+                                                       Size="Size.Small"
+                                                       StartIcon="@Icons.Material.Filled.AddShoppingCart">
+                                                @(cantidad > 0 ? $"En carrito ({cantidad})" : "Agregar")
+                                            </MudButton>
+                                            @if (cantidad > 0)
+                                            {
+                                                <MudIconButton Icon="@Icons.Material.Filled.RemoveShoppingCart"
+                                                               Color="Color.Error"
+                                                               Size="Size.Small"
+                                                               Variant="Variant.Outlined"
+                                                               OnClick="@(() => EliminarProductoAlCarrito(producto))" />
+                                            }
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <MudText Typo="Typo.caption" Color="Color.Warning">
+                                            Este producto no posee más artículos disponibles ahora mismo.
+                                        </MudText>
                                     }
                                 </MudCardActions>
                             </MudCard>
-                        </MudGridItem>
+                        </MudItem>
                     }
                 </MudGrid>
-            <MudDialogActions Class="d-flex justify-end">
-                <MudButton Color="Color.Secondary" Size="Size.Large" OnClick="CerrarDialogo">Cerrar </MudButton>
-            </MudDialogActions>
-        </DialogContent>
-    </MudDialog>
-     }
+            }
             else
             {
-                <MudText Typo="Typo.body1" Color="Color.Warning">
-                    No hay productos disponibles en esta categoría ahora mismo.
-                </MudText>
+                <MudPaper Class="bento-card pa-6 text-center" Elevation="0">
+                    <MudIcon Icon="@Icons.Material.Filled.Inventory2"
+                             Size="Size.Large" Style="color:#8F8F99;" />
+                    <MudText Typo="Typo.body1" Color="Color.Secondary" Class="mt-2">
+                        No hay productos disponibles en esta categoría ahora mismo.
+                    </MudText>
+                </MudPaper>
             }
+        </DialogContent>
+        <DialogActions>
+            <MudButton Color="Color.Secondary" OnClick="CerrarDialogo" Variant="Variant.Text">
+                Cerrar
+            </MudButton>
+        </DialogActions>
+    </MudDialog>
+
 </MudContainer>
-</MudPaper> 
 
 @code {
-    private readonly string[] _states = ["Frutas", "Vegetales", "Carne", "Electrodomesticos", "Aseo", "Consolas"];
     private List<Producto> productos = new();
     private List<Producto> productosFiltrados = new();
     private List<ItemCarrito> itemsCarrito = new();
     private string categoriaSeleccionada = "";
     private bool mostrarDialogo = false;
-    private int productoAnimadoId = -1;
     private string busqueda = "";
-
     private int clienteId;
-
     private List<Categoria> categorias = new();
+
     private DialogOptions dialogOptions = new()
     {
         BackdropClick = false,
         FullWidth = true,
         MaxWidth = MaxWidth.Medium
     };
-    private IJSObjectReference? signalRModule;
 
+    private IJSObjectReference? signalRModule;
     private bool _datosCargados = false;
     private bool isAuthenticatedAdmin = false;
     private bool isAuthenticatedRepart = false;
@@ -204,40 +289,38 @@
             _datosCargados = true;
 
             categorias = await CategoriaService.ObtenerTodasCategoriasAsync();
-
-            // Obtener productos
             productos = await productoService.ObtenerProductosDisponiblesAsync();
 
             var userState = await UserContext.GetMenuStateAsync();
-
             isAuthenticatedAdmin = userState.isAdmin;
             isAuthenticatedRepart = userState.isRepartidor;
+
             if (userState.isAuthenticated && !isAuthenticatedAdmin && !isAuthenticatedRepart)
             {
                 int? idNullable = await UserContext.GetClienteIdAsync();
                 if (idNullable == null)
                 {
                     Snackbar.Add("No se pudo obtener el ID del cliente", Severity.Error);
-                    
                 }
-
-                clienteId = idNullable.Value;
-                itemsCarrito = carritoService.GetItemsCarrito(clienteId)
-                .Where(i => i.ClientId == clienteId).ToList();
-
+                else
+                {
+                    clienteId = idNullable.Value;
+                    itemsCarrito = carritoService.GetItemsCarrito(clienteId)
+                        .Where(i => i.ClientId == clienteId).ToList();
+                }
             }
 
+            if (isAuthenticatedAdmin)
+            {
+                itemsCarrito = carritoService.GetItemsCarritoAdmin();
+            }
 
-            itemsCarrito = carritoService.GetItemsCarritoAdmin();
-
-            // Inicializar SignalR
             signalRModule = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./js/signalrStock.js");
             await JSRuntime.InvokeVoidAsync("iniciarConexionStock", DotNetObjectReference.Create(this));
 
-            StateHasChanged(); // Forzar renderizado con datos cargados
+            StateHasChanged();
         }
     }
-
 
     [JSInvokable]
     public void ActualizarStock(int productoId, int nuevaCantidad)
@@ -254,6 +337,7 @@
     {
         categoriaSeleccionada = categoria.Nombre;
         productosFiltrados = productos.Where(p => p.CategoriaId == categoria.Id).ToList();
+        busqueda = "";
         mostrarDialogo = true;
         StateHasChanged();
     }
@@ -266,11 +350,8 @@
             return;
         }
         carritoService.AgregarAlCarrito(producto, clienteId);
-        productoAnimadoId = producto.Id;
         StateHasChanged();
-
-        await Task.Delay(400);
-        productoAnimadoId = -1;
+        await Task.Delay(100);
         await InvokeAsync(StateHasChanged);
     }
 
@@ -282,19 +363,17 @@
             return;
         }
         carritoService.EliminarDelCarrito(producto, clienteId);
-        productoAnimadoId = producto.Id;
         StateHasChanged();
-
-        await Task.Delay(400);
-        productoAnimadoId = -1;
+        await Task.Delay(100);
         await InvokeAsync(StateHasChanged);
     }
 
     private int ObtenerCantidadEnCarrito(Producto producto)
     {
         return carritoService.GetItemsCarrito(clienteId)
-        .FirstOrDefault(i => i.Producto?.Id == producto.Id)?.Cantidad ?? 0;
+            .FirstOrDefault(i => i.Producto?.Id == producto.Id)?.Cantidad ?? 0;
     }
+
     private void CerrarDialogo()
     {
         busqueda = "";
@@ -303,9 +382,8 @@
         StateHasChanged();
     }
 
-
     private IEnumerable<Producto> FiltrarPorBusqueda() =>
-    string.IsNullOrWhiteSpace(busqueda)
-    ? productosFiltrados
-    : productosFiltrados.Where(p => p.Nombre.Contains(busqueda, StringComparison.OrdinalIgnoreCase));
+        string.IsNullOrWhiteSpace(busqueda)
+            ? productosFiltrados
+            : productosFiltrados.Where(p => p.Nombre.Contains(busqueda, StringComparison.OrdinalIgnoreCase));
 }

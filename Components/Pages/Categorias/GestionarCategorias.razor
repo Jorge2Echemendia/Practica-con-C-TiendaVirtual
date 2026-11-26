@@ -12,135 +12,204 @@
 
 <PageTitle>Gestionar Categorías</PageTitle>
 
-<MudContainer MaxWidth="MaxWidth.Large" Class="mt-4">
-    <MudText Typo="Typo.h4" Class="mb-4">Gestión de Categorías</MudText>
+<MudContainer MaxWidth="MaxWidth.Large" Class="mt-6 dashboard-spotlight">
 
-    <!-- Botón para crear nueva categoría -->
-    <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="mb-4"
-               OnClick="AbrirDialogoNuevaCategoria">
-        <MudIcon Icon="@Icons.Material.Filled.Add" Class="mr-2" />
-        Nueva Categoría
-    </MudButton>
+    <!-- =========================================================
+         HERO
+         ========================================================= -->
+    <MudPaper Elevation="0" Class="hero-main-card pa-8 mb-6">
+        <div class="d-flex justify-space-between align-center flex-wrap" style="gap:20px;">
+            <div>
+                <MudText Typo="Typo.h3" Style="color:white; font-weight:700; letter-spacing:-1px;">
+                    Gestión de <span style="color:#99FFE4;">Categorías</span>
+                </MudText>
+                <MudText Typo="Typo.body1" Style="color:rgba(255,255,255,0.7);">
+                    Organiza tus productos en categorías
+                </MudText>
+            </div>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large"
+                       StartIcon="@Icons.Material.Filled.Add"
+                       OnClick="AbrirDialogoNuevaCategoria">
+                Nueva categoría
+            </MudButton>
+        </div>
+    </MudPaper>
 
-    <!-- Lista de categorías -->
-    @if (categorias.Any())
+    <!-- =========================================================
+         LISTA
+         ========================================================= -->
+    @if (isLoading)
     {
-        <MudTable Items="@categorias" Hover="true" Class="mt-4">
-            <HeaderContent>
-                <MudTh>Imagen</MudTh>
-                <MudTh>Nombre</MudTh>
-                <MudTh>Descripción</MudTh>
-                <MudTh>Productos</MudTh>
-                <MudTh>Acciones</MudTh>
-            </HeaderContent>
-            <RowTemplate>
-                <MudTd DataLabel="Imagen">
-                    @if (!string.IsNullOrEmpty(context.ImagenUrl))
-                    {
-                        <img src="@context.ImagenUrl"
-                             style="width: 80px; height: 80px; object-fit: cover; border-radius: 4px;" />
-                    }
-                    else
-                    {
-                        <MudIcon Icon="@Icons.Material.Filled.Category" Size="Size.Large" />
-                    }
-                </MudTd>
-                <MudTd DataLabel="Nombre">@context.Nombre</MudTd>
-                <MudTd DataLabel="Descripción">
-                    @if (!string.IsNullOrEmpty(context.Descripcion))
-                    {
-                        <MudText Typo="Typo.body2">@context.Descripcion</MudText>
-                    }
-                    else
-                    {
-                        <MudText Typo="Typo.body2" Color="Color.Inherit">Sin descripción</MudText>
-                    }
-                </MudTd>
-                <MudTd DataLabel="Productos">
-                    <MudChip T="Producto" Size="Size.Small" Color="Color.Primary">
-                        @(context.Productos?.Count ?? 0) productos
-                    </MudChip>
-                </MudTd>
-                <MudTd DataLabel="Acciones">
-                    <MudButtonGroup>
-                        <MudButton Size="Size.Small" Color="Color.Primary"
-                                   OnClick="@(() => AbrirDialogoEditarCategoria(context))"
-                                   Title="Editar categoría">
-                            <MudIcon Icon="@Icons.Material.Filled.Edit" Size="Size.Small" />
-                        </MudButton>
-                        <MudButton Size="Size.Small" Color="Color.Error"
-                                   OnClick="@(() => ConfirmarEliminarCategoria(context))"
-                                   Title="Eliminar categoría">
-                            <MudIcon Icon="@Icons.Material.Filled.Delete" Size="Size.Small" />
-                        </MudButton>
-                    </MudButtonGroup>
-                </MudTd>
-            </RowTemplate>
-        </MudTable>
+        <div class="d-flex justify-center pa-8">
+            <MudProgressCircular Color="Color.Primary" Indeterminate="true" />
+        </div>
+    }
+    else if (categorias.Any())
+    {
+        <MudPaper Elevation="0" Class="pa-4 bento-container">
+            <MudTable Items="@categorias" Hover="true" Breakpoint="Breakpoint.Sm"
+                      Elevation="0" Style="background:transparent;">
+                <HeaderContent>
+                    <MudTh>Categoría</MudTh>
+                    <MudTh>Descripción</MudTh>
+                    <MudTh>Productos</MudTh>
+                    <MudTh Align="Right">Acciones</MudTh>
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd DataLabel="Categoría">
+                        <div class="d-flex align-center" style="gap:12px;">
+                            @if (!string.IsNullOrEmpty(context.ImagenUrl))
+                            {
+                                <img src="@context.ImagenUrl"
+                                     style="width:56px; height:56px; object-fit:cover;
+                                            border-radius:12px; border:1px solid var(--mud-palette-lines-default);" />
+                            }
+                            else
+                            {
+                                <div style="width:56px; height:56px; border-radius:12px;
+                                            background:var(--mud-palette-surface-raised);
+                                            display:flex; align-items:center; justify-content:center;">
+                                    <MudIcon Icon="@Icons.Material.Filled.Category" Style="color:#8F8F99;" />
+                                </div>
+                            }
+                            <MudText Typo="Typo.subtitle1" Style="color:white; font-weight:600;">
+                                @context.Nombre
+                            </MudText>
+                        </div>
+                    </MudTd>
+                    <MudTd DataLabel="Descripción">
+                        @if (!string.IsNullOrEmpty(context.Descripcion))
+                        {
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                @(context.Descripcion.Length > 60
+                                    ? context.Descripcion.Substring(0, 60) + "…"
+                                    : context.Descripcion)
+                            </MudText>
+                        }
+                        else
+                        {
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">Sin descripción</MudText>
+                        }
+                    </MudTd>
+                    <MudTd DataLabel="Productos">
+                        <MudChip T="string" Size="Size.Small" Color="Color.Primary"
+                                 Variant="Variant.Outlined">
+                            @(context.Productos?.Count ?? 0) productos
+                        </MudChip>
+                    </MudTd>
+                    <MudTd DataLabel="Acciones" Align="Right">
+                        <div class="d-flex justify-end" style="gap:6px;">
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                           Color="Color.Primary"
+                                           Variant="Variant.Outlined"
+                                           Size="Size.Small"
+                                           OnClick="@(() => AbrirDialogoEditarCategoria(context))" />
+                            <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                           Color="Color.Error"
+                                           Variant="Variant.Outlined"
+                                           Size="Size.Small"
+                                           OnClick="@(() => ConfirmarEliminarCategoria(context))" />
+                        </div>
+                    </MudTd>
+                </RowTemplate>
+            </MudTable>
+        </MudPaper>
     }
     else
     {
-        <MudPaper Class="pa-8 text-center">
-            <MudText Typo="Typo.h6" Color="Color.Inherit">No hay categorías creadas</MudText>
-            <MudText Typo="Typo.body2" Color="Color.Inherit" Class="mt-2">
+        <MudPaper Class="bento-card pa-8 text-center" Elevation="0">
+            <MudIcon Icon="@Icons.Material.Filled.Category" Size="Size.Large" Style="color:#8F8F99;" />
+            <MudText Typo="Typo.h6" Style="color:white;" Class="mt-3">
+                No hay categorías creadas
+            </MudText>
+            <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-4">
                 Crea tu primera categoría para organizar los productos
             </MudText>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                       StartIcon="@Icons.Material.Filled.Add"
+                       OnClick="AbrirDialogoNuevaCategoria">
+                Crear categoría
+            </MudButton>
         </MudPaper>
     }
 </MudContainer>
 
-<!-- Diálogo para crear/editar categoría -->
-<MudDialog @bind-Visible="mostrarDialogoCategoria" 
-           Title="@(categoriaEditando.Id == 0 ? "Nueva Categoría" : "Editar Categoría")">
+<!-- =========================================================
+     DIÁLOGO CREAR / EDITAR CATEGORÍA
+     ========================================================= -->
+<MudDialog @bind-Visible="mostrarDialogoCategoria" MaxWidth="MaxWidth.Medium">
+    <TitleContent>
+        <MudText Typo="Typo.h5" Style="color:white; font-weight:600;">
+            <MudIcon Icon="@(categoriaEditando.Id == 0
+                ? Icons.Material.Filled.Category
+                : Icons.Material.Filled.Edit)"
+                     Class="mr-2" Style="color:#99FFE4;" />
+            @(categoriaEditando.Id == 0 ? "Nueva Categoría" : "Editar Categoría")
+        </MudText>
+    </TitleContent>
     <DialogContent>
         <MudForm @ref="form" @bind-IsValid="formValido" @bind-Errors="errors">
-            <MudTextField Label="Nombre" @bind-Value="categoriaEditando.Nombre" Required="true" 
-                         For="@(() => categoriaEditando.Nombre)" />
-            <MudTextField Label="Descripción" @bind-Value="categoriaEditando.Descripcion" 
-                         Lines="3" For="@(() => categoriaEditando.Descripcion)" />
 
-            <!-- Upload de imagen -->
+            <MudTextField Label="Nombre"
+                          @bind-Value="categoriaEditando.Nombre"
+                          Required="true"
+                          For="@(() => categoriaEditando.Nombre)"
+                          Variant="Variant.Outlined"
+                          Class="mb-3" />
+
+            <MudTextField Label="Descripción"
+                          @bind-Value="categoriaEditando.Descripcion"
+                          Lines="3"
+                          For="@(() => categoriaEditando.Descripcion)"
+                          Variant="Variant.Outlined"
+                          Class="mb-4" />
+
             <div class="mb-4">
-                <MudText Typo="Typo.subtitle2" Class="mb-2">Imagen de categoría</MudText>
+                <MudText Typo="Typo.subtitle2" Style="color:#8F8F99;" Class="mb-2">
+                    Imagen de categoría
+                </MudText>
                 @if (!string.IsNullOrEmpty(categoriaEditando.ImagenUrl))
                 {
-                    <div class="mb-2">
-                        <img src="@categoriaEditando.ImagenUrl" 
-                             style="width: 100px; height: 100px; object-fit: cover; border-radius: 4px;" 
-                             class="mb-2" />
-                        <MudButton Size="Size.Small" Color="Color.Error" Variant="Variant.Text"
+                    <div class="mb-3 d-flex align-center" style="gap:12px;">
+                        <img src="@categoriaEditando.ImagenUrl"
+                             style="width:100px; height:100px; object-fit:cover;
+                                    border-radius:16px; border:1px solid var(--mud-palette-lines-default);" />
+                        <MudButton Size="Size.Small" Color="Color.Error" Variant="Variant.Outlined"
+                                   StartIcon="@Icons.Material.Filled.Delete"
                                    OnClick="@(() => EliminarImagen())">
-                            Eliminar imagen
+                            Eliminar
                         </MudButton>
                     </div>
                 }
-                
+
                 <MudFileUpload T="IBrowserFile" OnFilesChanged="HandleFileSelected"
-                               Accept=".png,.jpg,.jpeg,.gif,.webp" MaxFileSize="5242880" 
-                               > <ActivatorContent>
-                <MudButton Variant="Variant.Filled" Color="Color.Primary">
-                    Single File
-                </MudButton>
-            </ActivatorContent>
-            <SelectedTemplate>
-                @if (context != null)
-                {
-                    <MudText>@context.Name</MudText>
-                }
-                else
-                {
-                    <MudText>No File</MudText>
-                }
-            </SelectedTemplate>
-        </MudFileUpload>
-                <MudText Typo="Typo.caption">Máximo 5MB. Formatos: PNG, JPG, JPEG, GIF, WebP</MudText>
+                               Accept=".png,.jpg,.jpeg,.gif,.webp" MaxFileSize="5242880">
+                    <ActivatorContent>
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary"
+                                   StartIcon="@Icons.Material.Filled.Upload">
+                            Subir imagen
+                        </MudButton>
+                    </ActivatorContent>
+                    <SelectedTemplate>
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            @(context?.Name ?? "Sin archivo")
+                        </MudText>
+                    </SelectedTemplate>
+                </MudFileUpload>
+                <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mt-1">
+                    Máximo 5MB. Formatos: PNG, JPG, JPEG, GIF, WebP
+                </MudText>
             </div>
         </MudForm>
     </DialogContent>
     <DialogActions>
-        <MudButton OnClick="CerrarDialogoCategoria" Variant="Variant.Text">Cancelar</MudButton>
-        <MudButton Color="Color.Primary" OnClick="GuardarCategoria" 
-                   Disabled="@(!formValido)" Variant="Variant.Filled">
+        <MudButton OnClick="CerrarDialogoCategoria" Variant="Variant.Text" Color="Color.Secondary">
+            Cancelar
+        </MudButton>
+        <MudButton Color="Color.Primary" OnClick="GuardarCategoria"
+                   Disabled="@(!formValido || guardando)"
+                   Variant="Variant.Filled"
+                   StartIcon="@Icons.Material.Filled.Save">
             @if (guardando)
             {
                 <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
@@ -154,21 +223,36 @@
     </DialogActions>
 </MudDialog>
 
-<!-- Diálogo de confirmación para eliminar -->
-<MudDialog @bind-IsVisible="mostrarDialogoConfirmacion" Title="Confirmar eliminación">
+<!-- =========================================================
+     DIÁLOGO CONFIRMAR ELIMINAR
+     ========================================================= -->
+<MudDialog @bind-Visible="mostrarDialogoConfirmacion" MaxWidth="MaxWidth.Small">
+    <TitleContent>
+        <MudText Typo="Typo.h6" Style="color:#f87171; font-weight:600;">
+            <MudIcon Icon="@Icons.Material.Filled.Warning" Class="mr-2" />
+            Confirmar eliminación
+        </MudText>
+    </TitleContent>
     <DialogContent>
-        ¿Estás seguro de que deseas eliminar la categoría "@categoriaAEliminar?.Nombre"?
+        <MudText Typo="Typo.body1">
+            ¿Estás seguro de que deseas eliminar la categoría
+            <strong style="color:white;">"@categoriaAEliminar?.Nombre"</strong>?
+        </MudText>
         @if (categoriaAEliminar?.Productos?.Any() == true)
         {
-            <MudAlert Severity="Severity.Warning" Class="mt-2">
+            <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Class="mt-3">
                 Esta categoría tiene @categoriaAEliminar.Productos.Count productos asociados.
                 Al eliminar la categoría, estos productos quedarán sin categoría asignada.
             </MudAlert>
         }
     </DialogContent>
     <DialogActions>
-        <MudButton OnClick="CancelarEliminacion" Variant="Variant.Text">Cancelar</MudButton>
-        <MudButton Color="Color.Error" OnClick="EliminarCategoria" Variant="Variant.Filled">
+        <MudButton OnClick="CancelarEliminacion" Variant="Variant.Text" Color="Color.Secondary">
+            Cancelar
+        </MudButton>
+        <MudButton Color="Color.Error" OnClick="EliminarCategoria"
+                   Variant="Variant.Filled"
+                   StartIcon="@Icons.Material.Filled.Delete">
             Eliminar
         </MudButton>
     </DialogActions>
@@ -233,13 +317,14 @@
         try
         {
             var archivo = e.File;
-            var stream = archivo.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024); // 10MB
+            var stream = archivo.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024);
             var url = await imagenService.SubirImagenAsync(stream, archivo.Name);
             categoriaEditando.ImagenUrl = url;
+            StateHasChanged();
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"❌ Error durante la carga de imagen: {ex.Message}");
+            Snackbar.Add($"Error al subir imagen: {ex.Message}", Severity.Error);
         }
     }
 
@@ -263,7 +348,6 @@
 
         try
         {
-
             if (categoriaEditando.Id == 0)
             {
                 await CategoriaService.CrearCategoriaAsync(categoriaEditando);
@@ -295,11 +379,10 @@
         categoriaEditando = new Categoria();
         imagenSeleccionada = null;
         if (form != null)
-    {
-        // Limpiar errores
-        errors = Array.Empty<string>();
-        formValido = false;
-    }
+        {
+            errors = Array.Empty<string>();
+            formValido = false;
+        }
         StateHasChanged();
     }
 
@@ -324,7 +407,6 @@
         try
         {
             var eliminado = await CategoriaService.EliminarCategoriaAsync(categoriaAEliminar.Id);
-
             if (eliminado)
             {
                 Snackbar.Add("Categoría eliminada exitosamente", Severity.Success);
@@ -345,8 +427,5 @@
         }
     }
 
-    public void Dispose()
-    {
-        // Limpiar recursos si es necesario
-    }
+    public void Dispose() { }
 }

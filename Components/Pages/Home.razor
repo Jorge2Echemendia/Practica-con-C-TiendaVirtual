@@ -9,43 +9,99 @@
 
 <MudContainer MaxWidth="MaxWidth.Large" Class="mt-6">
 
-    <!-- Sección Hero con gradiente -->
-    <MudPaper Elevation="8" Class="pa-6 mb-8 hero-section" Style="border-radius: 20px;">
-        <MudGrid Spacing="3" AlignItems="AlignItems.Center">
-            <MudItem xs="12" md="6">
-                <MudText Typo="Typo.h3" Class="mb-3" Style="color: white;">
-                    🎉 Bienvenido a <span style="color: #FFD700;">TiendaVirtual</span>
-                </MudText>
-                <MudText Typo="Typo.h6" Class="mb-4" Style="color: rgba(255,255,255,0.9);">
-                    Descubre productos increíbles con las mejores ofertas del mercado
-                </MudText>
-                <MudButton Color="Color.Warning" Variant="Variant.Filled" Size="Size.Large"
-                          Href="/productos" EndIcon="@Icons.Material.Filled.ArrowForward">
-                    Comprar Ahora
-                </MudButton>
+    <!-- =========================================================
+         HERO — Grid inclinado + spotlight
+         ========================================================= -->
+    <div class="hero-tilted-container mb-10">
+        <MudGrid Spacing="3" AlignItems="AlignItems.Stretch">
+            <!-- Tarjeta principal (inclinada) -->
+            <MudItem xs="12" md="7">
+                <MudPaper Elevation="0" Class="hero-main-card pa-8">
+                    <MudText Typo="Typo.h3" Class="mb-3" Style="color: white; font-weight: 700; letter-spacing: -1px;">
+                        🎉 Bienvenido a <span style="color: #99FFE4;">TiendaVirtual</span>
+                    </MudText>
+                    <MudText Typo="Typo.h6" Class="mb-5" Style="color: rgba(255,255,255,0.85); font-weight: 400;">
+                        Descubre productos increíbles con las mejores ofertas del mercado
+                    </MudText>
+                    <MudButton
+                        Color="Color.Warning"
+                        Variant="Variant.Filled"
+                        Size="Size.Large"
+                        Href="/productos"
+                        EndIcon="@Icons.Material.Filled.ArrowForward"
+                        Style="border-radius: 9999px; text-transform: none; font-weight: 600;">
+                        Comprar Ahora
+                    </MudButton>
+                </MudPaper>
             </MudItem>
-            <MudItem xs="12" md="6" Class="text-center">
-                <MudIcon Icon="@Icons.Material.Filled.ShoppingCart" Size="Size.Large"
-                        Style="color: white; font-size: 120px;" />
+
+            <!-- Tarjetas laterales (apiladas) -->
+            <MudItem xs="12" md="5">
+                <div style="display: flex; flex-direction: column; gap: 12px; height: 100%;">
+                    <MudPaper Elevation="0" Class="hero-side-card pa-4">
+                        <div class="d-flex align-center">
+                            <MudIcon Icon="@Icons.Material.Filled.LocalOffer" Size="Size.Large"
+                                     Style="color: #99FFE4; margin-right: 12px; flex-shrink: 0;" />
+                            <div>
+                                <MudText Typo="Typo.subtitle1" Style="color: white; font-weight: 600;">
+                                    Ofertas Limitadas
+                                </MudText>
+                                <MudText Typo="Typo.caption" Style="color: rgba(255,255,255,0.7);">
+                                    Hasta 40% de descuento
+                                </MudText>
+                            </div>
+                        </div>
+                    </MudPaper>
+
+                    <MudPaper Elevation="0" Class="hero-side-card pa-4">
+                        <div class="d-flex align-center">
+                            <MudIcon Icon="@Icons.Material.Filled.ShoppingCart" Size="Size.Large"
+                                     Style="color: #0033FF; margin-right: 12px; flex-shrink: 0;" />
+                            <div>
+                                <MudText Typo="Typo.subtitle1" Style="color: white; font-weight: 600;">
+                                    Compra Rápida
+                                </MudText>
+                                <MudText Typo="Typo.caption" Style="color: rgba(255,255,255,0.7);">
+                                    Checkout en segundos
+                                </MudText>
+                            </div>
+                        </div>
+                    </MudPaper>
+
+                    <MudPaper Elevation="0" Class="hero-side-card pa-4" Style="flex: 1;">
+                        <div class="d-flex align-center">
+                            <MudIcon Icon="@Icons.Material.Filled.Security" Size="Size.Large"
+                                     Style="color: #34d399; margin-right: 12px; flex-shrink: 0;" />
+                            <div>
+                                <MudText Typo="Typo.subtitle1" Style="color: white; font-weight: 600;">
+                                    Pago Seguro
+                                </MudText>
+                                <MudText Typo="Typo.caption" Style="color: rgba(255,255,255,0.7);">
+                                    Datos protegidos
+                                </MudText>
+                            </div>
+                        </div>
+                    </MudPaper>
+                </div>
             </MudItem>
         </MudGrid>
-    </MudPaper>
+    </div>
 
-    <!-- Productos en promoción -->
-    <MudPaper Elevation="4" Class="pa-6 mb-8 hero-section" Style="border-radius: 15px; border-left: 5px solid var(--mud-palette-error);">
-        <MudText Typo="Typo.h4" Align="Align.Center" Class="mb-4" Color="Color.Error">
-            🔥 <span style="text-shadow: 1px 1px 2px rgba(0,0,0,0.1);">OFERTAS ESPECIALES</span>
+    <!-- =========================================================
+         OFERTAS ESPECIALES — Carrusel (mantenido)
+         ========================================================= -->
+    <MudPaper Elevation="4" Class="pa-6 mb-8" Style="border-radius: 20px; border-left: 5px solid var(--mud-palette-error);">
+        <MudText Typo="Typo.h4" Align="Align.Center" Class="mb-4 section-title">
+            🔥 <span>OFERTAS ESPECIALES</span>
         </MudText>
 
         @if (productosPromo.Any())
         {
-            <MudCarousel TData="Producto" ItemsSource="@productosPromo" ShowArrows="true"
-                        ShowBullets="true" AutoCycle="true"
-                        Style="height:350px; padding: 10px;">
-
+            <MudCarousel TData="Producto" ItemsSource="@productosPromo"
+                         ShowArrows="true" ShowBullets="true" AutoCycle="true"
+                         Style="height:380px; padding: 10px;">
                 <ItemTemplate>
-                    <MudCard Class="promo-card" Style="height:100%; max-width:450px; margin:auto;">
-                        <!-- Badge de oferta -->
+                    <MudCard Class="promo-card" Style="height:100%; max-width:460px; margin:auto;">
                         <div style="position: absolute; top: 10px; right: 10px; z-index: 10;">
                             <MudBadge Color="Color.Error" Variant="Variant.Filled" Size="Size.Large">
                                 <MudIcon Icon="@Icons.Material.Filled.LocalOffer" Size="Size.Medium" />
@@ -53,10 +109,10 @@
                         </div>
 
                         <MudCardMedia Image="@context.ImagenUrl"
-                                     Style="width:100%; height:220px; object-fit:cover; border-radius: 10px 10px 0 0;" />
+                                     Style="width:100%; height:220px; object-fit:cover;" />
 
                         <MudCardContent>
-                            <MudText Typo="Typo.h6" Color="Color.Dark" Style="font-weight: bold;" Class="mb-2">
+                            <MudText Typo="Typo.h6" Color="Color.Primary" Style="font-weight: 600;" Class="mb-2">
                                 @context.Nombre
                             </MudText>
 
@@ -66,7 +122,7 @@
                                             Style="text-decoration: line-through;">
                                         $@context.Precio
                                     </MudText>
-                                    <MudText Typo="Typo.h4" Color="Color.Error" Style="font-weight: bold;">
+                                    <MudText Typo="Typo.h4" Color="Color.Error" Style="font-weight: 700;">
                                         $@context.PrecioPromocional
                                     </MudText>
                                     <MudText Typo="Typo.caption" Color="Color.Success">
@@ -99,34 +155,33 @@
         }
     </MudPaper>
 
-    <!-- Productos disponibles -->
-    <MudPaper Elevation="4" Class="pa-6 mb-8" Color="Color.Surface" Style="border-radius: 15px;">
+    <!-- =========================================================
+         PRODUCTOS DESTACADOS (mantenido, estilo vía CSS)
+         ========================================================= -->
+    <MudPaper Elevation="4" Class="pa-6 mb-8" Color="Color.Surface" Style="border-radius: 20px;">
         <MudText Typo="Typo.h4" Align="Align.Center" Class="mb-6 section-title">
             🛍️ <span>Nuestros Productos Destacados</span>
         </MudText>
 
         @if (productos.Any())
         {
-            <MudGrid Class="product" Spacing="3" Justify="Justify.Center">
+            <MudGrid Spacing="3" Justify="Justify.Center">
                 @foreach (var producto in productos.Take(4))
                 {
                     <MudItem xs="12" sm="6" md="3">
-                        <MudCard Class="product-card" Style="height: 100%;">
+                        <MudCard Style="height: 100%;">
                             <MudCardMedia Image="@producto.ImagenUrl" Style="object-fit:cover; height: 180px;" />
-
                             <MudCardContent>
                                 <MudText Typo="Typo.h6" Align="Align.Center" Color="Color.Primary"
-                                        Style="font-weight: bold;" Class="mb-2">
+                                         Style="font-weight: 600;" Class="mb-2">
                                     @producto.Nombre
                                 </MudText>
-
                                 <MudText Typo="Typo.body2" Align="Align.Center" Color="Color.Secondary"
-                                        Class="mb-3" Style="height: 40px; overflow: hidden;">
+                                         Class="mb-3" Style="height: 40px; overflow: hidden;">
                                     @producto.Descripcion
                                 </MudText>
-
                                 <MudText Typo="Typo.h5" Align="Align.Center" Color="Color.Secondary"
-                                        Style="font-weight: bold;">
+                                         Style="font-weight: 700;">
                                     $@producto.Precio
                                 </MudText>
                             </MudCardContent>
@@ -156,48 +211,102 @@
         }
     </MudPaper>
 
-    <!-- Beneficios -->
-    <MudPaper Elevation="4" Class="pa-6 mb-8 benefits-section" Style="border-radius: 15px;">
+    <!-- =========================================================
+         BENTO GRID — ¿Por qué elegirnos?
+         ========================================================= -->
+    <MudPaper Elevation="0" Class="pa-6 mb-8 bento-container">
         <MudText Typo="Typo.h4" Align="Align.Center" Class="mb-6 section-title">
             ✨ <span>¿Por qué Elegir TiendaVirtual?</span>
         </MudText>
 
-        <MudGrid Spacing="3" Justify="Justify.Center">
-            @{
-                var benefits = new[]
-                {
-                    new { Icon = Icons.Material.Filled.LocalShipping, Color = "Color.Primary", Title = "Envío Rápido", Desc = "Entrega en 24-48h", BgColor = "rgba(var(--mud-palette-primary-rgb), 0.1)" },
-                    new { Icon = Icons.Material.Filled.Security, Color = "Color.Success", Title = "Pago Seguro", Desc = "Datos protegidos", BgColor = "rgba(var(--mud-palette-success-rgb), 0.1)" },
-                    new { Icon = Icons.Material.Filled.SupportAgent, Color = "Color.Info", Title = "Soporte 24/7", Desc = "Atención personalizada", BgColor = "rgba(var(--mud-palette-info-rgb), 0.1)" },
-                    new { Icon = Icons.Material.Filled.Redeem, Color = "Color.Warning", Title = "Ofertas Exclusivas", Desc = "Descuentos especiales", BgColor = "rgba(var(--mud-palette-warning-rgb), 0.1)" },
-                    new { Icon = Icons.Material.Filled.Replay, Color = "Color.Secondary", Title = "Devolución Fácil", Desc = "30 días garantía", BgColor = "rgba(var(--mud-palette-secondary-rgb), 0.1)" },
-                    new { Icon = Icons.Material.Filled.Star, Color = "Color.Error", Title = "Calidad Garantizada", Desc = "Productos certificados", BgColor = "rgba(var(--mud-palette-error-rgb), 0.1)" }
-                };
-            }
+        <MudGrid Spacing="3">
+            <!-- Tarjeta grande (Bento principal) -->
+            <MudItem xs="12" md="6">
+                <MudPaper Elevation="0" Class="bento-card bento-large pa-6">
+                    <div class="bento-icon-wrapper" style="background: linear-gradient(135deg, #0033FF, #0d0d1f);">
+                        <MudIcon Icon="@Icons.Material.Filled.SupportAgent" Size="Size.Large" Style="color: white;" />
+                    </div>
+                    <MudText Typo="Typo.h5" Style="color: white; font-weight: 700; margin-top: 16px;">
+                        Soporte 24/7
+                    </MudText>
+                    <MudText Typo="Typo.body1" Style="color: rgba(255,255,255,0.7); margin-top: 8px;">
+                        Atención personalizada en todo momento. Nuestro equipo está aquí para ayudarte con cualquier duda.
+                    </MudText>
+                </MudPaper>
+            </MudItem>
 
-            @foreach (var benefit in benefits)
-            {
-                <MudItem xs="12" sm="6" md="4">
-                    <MudPaper Class="p-4 text-center benefit-card"
-                             Elevation="3"
-                            >
-                        <div style="width: 70px; height: 70px; margin: 0 auto 15px; border-radius: 50%; background: var(--mud-palette-@benefit.Color.ToLower().Replace("color.", "")); display: flex; align-items: center; justify-content: center;">
-                            <MudIcon Icon="@benefit.Icon" Color="Color.Inherit" Size="Size.Large" Style="color: white;" />
-                        </div>
-                        <MudText Typo="Typo.h6" Style="font-weight: bold;">
-                            @benefit.Title
-                        </MudText>
-                        <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-2">
-                            @benefit.Desc
-                        </MudText>
-                    </MudPaper>
-                </MudItem>
-            }
+            <!-- Dos tarjetas medianas -->
+            <MudItem xs="12" sm="6" md="3">
+                <MudPaper Elevation="0" Class="bento-card pa-5">
+                    <div class="bento-icon-wrapper" style="background: rgba(52, 211, 153, 0.15);">
+                        <MudIcon Icon="@Icons.Material.Filled.Security" Size="Size.Large" Style="color: #34d399;" />
+                    </div>
+                    <MudText Typo="Typo.h6" Style="color: white; font-weight: 600; margin-top: 12px;">
+                        Pago Seguro
+                    </MudText>
+                    <MudText Typo="Typo.body2" Style="color: rgba(255,255,255,0.6);">
+                        Datos protegidos con cifrado
+                    </MudText>
+                </MudPaper>
+            </MudItem>
+
+            <MudItem xs="12" sm="6" md="3">
+                <MudPaper Elevation="0" Class="bento-card pa-5">
+                    <div class="bento-icon-wrapper" style="background: rgba(0, 51, 255, 0.2);">
+                        <MudIcon Icon="@Icons.Material.Filled.LocalShipping" Size="Size.Large" Style="color: #0033FF;" />
+                    </div>
+                    <MudText Typo="Typo.h6" Style="color: white; font-weight: 600; margin-top: 12px;">
+                        Envío Rápido
+                    </MudText>
+                    <MudText Typo="Typo.body2" Style="color: rgba(255,255,255,0.6);">
+                        Entrega en 24-48h
+                    </MudText>
+                </MudPaper>
+            </MudItem>
+
+            <!-- Tres tarjetas pequeñas -->
+            <MudItem xs="12" sm="4">
+                <MudPaper Elevation="0" Class="bento-card pa-4">
+                    <MudIcon Icon="@Icons.Material.Filled.Redeem" Size="Size.Medium" Style="color: #99FFE4;" />
+                    <MudText Typo="Typo.subtitle1" Style="color: white; font-weight: 600; margin-top: 8px;">
+                        Ofertas
+                    </MudText>
+                    <MudText Typo="Typo.caption" Style="color: rgba(255,255,255,0.6);">
+                        Descuentos exclusivos
+                    </MudText>
+                </MudPaper>
+            </MudItem>
+
+            <MudItem xs="12" sm="4">
+                <MudPaper Elevation="0" Class="bento-card pa-4">
+                    <MudIcon Icon="@Icons.Material.Filled.Replay" Size="Size.Medium" Style="color: #0033FF;" />
+                    <MudText Typo="Typo.subtitle1" Style="color: white; font-weight: 600; margin-top: 8px;">
+                        Devolución Fácil
+                    </MudText>
+                    <MudText Typo="Typo.caption" Style="color: rgba(255,255,255,0.6);">
+                        30 días garantía
+                    </MudText>
+                </MudPaper>
+            </MudItem>
+
+            <MudItem xs="12" sm="4">
+                <MudPaper Elevation="0" Class="bento-card pa-4">
+                    <MudIcon Icon="@Icons.Material.Filled.Star" Size="Size.Medium" Style="color: #fbbf24;" />
+                    <MudText Typo="Typo.subtitle1" Style="color: white; font-weight: 600; margin-top: 8px;">
+                        Calidad
+                    </MudText>
+                    <MudText Typo="Typo.caption" Style="color: rgba(255,255,255,0.6);">
+                        Productos certificados
+                    </MudText>
+                </MudPaper>
+            </MudItem>
         </MudGrid>
     </MudPaper>
 
-    <!-- Testimonios -->
-    <MudPaper Elevation="4" Class="pa-6 mb-8 testimonials-section" Style="border-radius: 15px;">
+    <!-- =========================================================
+         TESTIMONIOS (mantenido, estilo vía CSS)
+         ========================================================= -->
+    <MudPaper Elevation="4" Class="pa-6 mb-8" Style="border-radius: 20px;">
         <MudText Typo="Typo.h4" Align="Align.Center" Class="mb-6 section-title">
             💬 <span>Lo que dicen nuestros clientes</span>
         </MudText>
@@ -206,24 +315,24 @@
             @{
                 var testimonials = new[]
                 {
-                    new { Name = "Juan Pérez", Role = "Cliente Premium", Text = "Excelente servicio y productos de calidad. ¡Recomendado 100%!", Rating = 5, Color = "Color.Primary" },
-                    new { Name = "Camila Rodríguez", Role = "Cliente Frecuente", Text = "Me encantó la rapidez del envío y la atención al cliente.", Rating = 5, Color = "Color.Secondary" },
-                    new { Name = "Carlos López", Role = "Primera compra", Text = "Súper fácil comprar, todo llegó en perfecto estado.", Rating = 4, Color = "Color.Success" },
-                    new { Name = "Ana Martínez", Role = "Cliente por 2 años", Text = "La mejor tienda online, siempre encuentro lo que necesito.", Rating = 5, Color = "Color.Info" }
+                    new { Name = "Juan Pérez", Role = "Cliente Premium", Text = "Excelente servicio y productos de calidad. ¡Recomendado 100%!", Rating = 5 },
+                    new { Name = "Camila Rodríguez", Role = "Cliente Frecuente", Text = "Me encantó la rapidez del envío y la atención al cliente.", Rating = 5 },
+                    new { Name = "Carlos López", Role = "Primera compra", Text = "Súper fácil comprar, todo llegó en perfecto estado.", Rating = 4 },
+                    new { Name = "Ana Martínez", Role = "Cliente por 2 años", Text = "La mejor tienda online, siempre encuentro lo que necesito.", Rating = 5 }
                 };
             }
 
             @foreach (var testimonial in testimonials)
             {
                 <MudItem xs="12" sm="6">
-                    <MudCard Class="testimonial-card" Style="height: 100%;">
+                    <MudCard Style="height: 100%;">
                         <MudCardContent>
                             <div class="d-flex align-center mb-3">
-                                <MudAvatar  Size="Size.Large">
+                                <MudAvatar Size="Size.Large" Color="Color.Primary">
                                     @testimonial.Name.Split(' ')[0][0]@testimonial.Name.Split(' ')[1][0]
                                 </MudAvatar>
                                 <div class="ml-3">
-                                    <MudText Typo="Typo.subtitle1" Style="font-weight: bold;">
+                                    <MudText Typo="Typo.subtitle1" Style="font-weight: 600;">
                                         @testimonial.Name
                                     </MudText>
                                     <MudText Typo="Typo.caption" Color="Color.Secondary">
@@ -239,7 +348,7 @@
                                 }
                             </div>
 
-                            <MudText Typo="Typo.body1" Style="font-style: italic;">
+                            <MudText Typo="Typo.body1" Style="font-style: italic; color: rgba(255,255,255,0.8);">
                                 "@testimonial.Text"
                             </MudText>
                         </MudCardContent>
@@ -249,25 +358,29 @@
         </MudGrid>
     </MudPaper>
 
-    <!-- Llamada a la acción para registro -->
+    <!-- =========================================================
+         CTA REGISTRO (mantenido)
+         ========================================================= -->
     @if (!login)
     {
-        <MudPaper Elevation="6" Class="pa-8 mb-8 cta-section" Style="border-radius: 20px;">
+        <MudPaper Elevation="6" Class="pa-8 mb-8" Style="border-radius: 24px; background: linear-gradient(135deg, #0033FF 0%, #0d0d1f 100%);">
             <MudGrid Spacing="3" AlignItems="AlignItems.Center">
                 <MudItem xs="12" md="8">
-                    <MudText Typo="Typo.h4" Color="Color.Inherit" Class="mb-2">
+                    <MudText Typo="Typo.h4" Color="Color.Inherit" Class="mb-2" Style="color: white; font-weight: 700;">
                         💫 ¡Únete a nuestra comunidad!
                     </MudText>
-                    <MudText Typo="Typo.h6" Color="Color.Inherit" Class="mb-4">
-                        Regístrate ahora @* y obten <span style="font-weight: bold; color: #FFD700;">10% de descuento</span> en tu primera compra *@
+                    <MudText Typo="Typo.h6" Color="Color.Inherit" Class="mb-4" Style="color: rgba(255,255,255,0.85);">
+                        Regístrate ahora y descubre todas las ventajas
                     </MudText>
                     <div>
                         <MudButton Color="Color.Warning" Variant="Variant.Filled" Href="/register"
-                                  Size="Size.Large" StartIcon="@Icons.Material.Filled.PersonAdd" Class="mr-3">
+                                  Size="Size.Large" StartIcon="@Icons.Material.Filled.PersonAdd"
+                                  Class="mr-3">
                             Registrarme Gratis
                         </MudButton>
                         <MudButton Color="Color.Inherit" Variant="Variant.Outlined" Href="/login"
-                                  Size="Size.Large" StartIcon="@Icons.Material.Filled.Login">
+                                  Size="Size.Large" StartIcon="@Icons.Material.Filled.Login"
+                                  Style="color: white; border-color: rgba(255,255,255,0.5);">
                             Iniciar Sesión
                         </MudButton>
                     </div>
@@ -280,8 +393,10 @@
         </MudPaper>
     }
 
-    <!-- Pie de página -->
-    <MudPaper Elevation="8" Class="pa-6 footer-section" Style="border-radius: 15px;">
+    <!-- =========================================================
+         FOOTER (mantenido, ligera limpieza visual)
+         ========================================================= -->
+    <MudPaper Elevation="8" Class="pa-6" Style="border-radius: 20px;">
         <MudGrid Spacing="3">
             <MudItem xs="12" md="4" Class="text-center text-md-left">
                 <div class="d-flex align-center justify-center justify-md-start mb-3">
@@ -295,22 +410,15 @@
 
             <MudItem xs="12" md="4" Class="text-center">
                 <MudText Typo="Typo.h6" Color="Color.Primary" Class="mb-3">Síguenos</MudText>
-        <MudText  Typo="Typo.body2" Color="Color.Secondary">© 2025 TiendaVirtual. Todos los derechos reservados.</MudText>
-        <MudLink Href="https://facebook.com" Target="_blank">Facebook</MudLink> |
-        <MudLink Href="https://instagram.com" Target="_blank">Instagram</MudLink>
+                <MudLink Href="https://facebook.com" Target="_blank">Facebook</MudLink> |
+                <MudLink Href="https://instagram.com" Target="_blank">Instagram</MudLink>
             </MudItem>
 
             <MudItem xs="12" md="4" Class="text-center text-md-right">
                 <MudText Typo="Typo.h6" Color="Color.Primary" Class="mb-3">Contacto</MudText>
-                <MudText Typo="Typo.body2" Color="Color.Secondary">
-                    📧 contacto@tiendavirtual.com
-                </MudText>
-                <MudText Typo="Typo.body2" Color="Color.Secondary">
-                    📞 +1 234 567 8900
-                </MudText>
-                <MudText Typo="Typo.body2" Color="Color.Secondary">
-                    🏢 Calle Comercio 123, Ciudad
-                </MudText>
+                <MudText Typo="Typo.body2" Color="Color.Secondary">📧 contacto@tiendavirtual.com</MudText>
+                <MudText Typo="Typo.body2" Color="Color.Secondary">📞 +1 234 567 8900</MudText>
+                <MudText Typo="Typo.body2" Color="Color.Secondary">🏢 Calle Comercio 123, Ciudad</MudText>
             </MudItem>
         </MudGrid>
 
@@ -326,7 +434,6 @@
     </MudPaper>
 
 </MudContainer>
-
 
 @code {
     private bool login = false;
@@ -344,7 +451,7 @@
             await productoService.EliminarPromocionesExpiradasAsync();
             productosPromo = await productoService.ObtenerProductosEnPromocionAsync();
             productos = await productoService.ObtenerProductosDisponiblesAsync();
-            StateHasChanged(); // fuerza actualización visual
+            StateHasChanged();
         }
     }
 }

@@ -1,123 +1,134 @@
 ﻿@using TiendaVirtual.Service
 @inject UserContextService UserContext
 
-@if (!_isLoading)
+@if (!_isLoading && !_menuState.isRepartidor)
 {
-    <MudNavMenu Class="nav">
-        <!-- Home con destaque especial -->
-        <MudNavLink Href="" Match="NavLinkMatch.All" 
-                    Icon="@Icons.Material.Filled.Home"
-                    IconColor="Color.Primary"
-                    Color="Color.Primary"
-                    ActiveClass="active-nav-link">
+    <MudNavMenu Class="nav-menu-custom">
+        <!-- Home Link -->
+        <MudNavLink 
+            Href="" 
+            Match="NavLinkMatch.All" 
+            Icon="@Icons.Material.Filled.Home"
+            IconColor="Color.Primary"
+            Class="nav-link-custom">
             Inicio
         </MudNavLink>
-
-        <!-- Sección para Administradores -->
+        <!-- Admin Section -->
         @if (_menuState.isAdmin)
         {
             <MudDivider Class="my-3" />
-            <MudText Typo="Typo.overline" Color="Color.Primary" Class="px-4 mt-2 mb-1" Style="font-weight:bold;">
+            <MudText 
+                Typo="Typo.overline" 
+                Color="Color.Primary" 
+                Class="px-4 mt-2 mb-1" 
+                Style="font-weight: 700; letter-spacing: 1px;">
                 <MudIcon Icon="@Icons.Material.Filled.AdminPanelSettings" Size="Size.Small" Class="mr-2" />
-                Administración
+                ADMINISTRACIÓN
             </MudText>
             
-            <MudNavLink Href="/categorias" 
-                        Icon="@Icons.Material.Filled.Category"
-                        IconColor="Color.Info"
-                        Color="Color.Info">
-                Gestionar Categorías
+            <MudNavLink 
+                Href="/categorias" 
+                Icon="@Icons.Material.Filled.Category"
+                IconColor="Color.Info"
+                Class="nav-link-custom">
+                Categorías
             </MudNavLink>
             
-            <MudNavLink Href="/gestionar-producto" 
-                        Icon="@Icons.Material.Filled.AddBusiness"
-                        IconColor="Color.Success"
-                        Color="Color.Success">
-                Agregar Producto
+            <MudNavLink 
+                Href="/gestionar-producto" 
+                Icon="@Icons.Material.Filled.AddBusiness"
+                IconColor="Color.Success"
+                Class="nav-link-custom">
+                Productos
             </MudNavLink>
             
-            <MudNavLink Href="/admin/dashboard" 
-                        Icon="@Icons.Material.Filled.BarChart"
-                        IconColor="Color.Warning"
-                        Color="Color.Warning">
-                Estadísticas
+            <MudNavLink 
+                Href="/admin/dashboard" 
+                Icon="@Icons.Material.Filled.BarChart"
+                IconColor="Color.Warning"
+                Class="nav-link-custom">
+                Dashboard
             </MudNavLink>
         }
-
-        <!-- Sección para Repartidores -->
-        @if (_menuState.isRepartidor)
-        {
-            <MudDivider Class="my-3" />
-            <MudText Typo="Typo.overline" Color="Color.Error" Class="px-4 mt-2 mb-1" Style="font-weight:bold;">
-                <MudIcon Icon="@Icons.Material.Filled.LocalShipping" Size="Size.Small" Class="mr-2" />
-                Repartidor
-            </MudText>
-            
-            <MudNavLink Href="/entregas" Match="NavLinkMatch.Prefix" 
-                        Icon="@Icons.Material.Filled.LocalShipping"
-                        IconColor="Color.Error"
-                        Color="Color.Error">
-                Mis Entregas
-            </MudNavLink>
-        }
-
-        <!-- Sección para Clientes -->
+        <!-- Client Section -->
         @if (_menuState.isClient)
         {
-             <MudDivider Class="my-3" />
-            <MudText Typo="Typo.overline" Color="Color.Success" Class="px-4 mt-2 mb-1" Style="font-weight:bold;">
-                <MudIcon Icon="@Icons.Material.Filled.Fastfood" Size="Size.Small" Class="mr-2" />
-                Productos
-            </MudText>
-            <!-- Productos -->
-        <MudNavLink Href="productos" Match="NavLinkMatch.Prefix" 
-                    Icon="@Icons.Material.Filled.Storage"
-                    IconColor="Color.Secondary"
-                    Color="Color.Secondary">
-            Productos
-        </MudNavLink>
             <MudDivider Class="my-3" />
-            <MudText Typo="Typo.overline" Color="Color.Success" Class="px-4 mt-2 mb-1" Style="font-weight:bold;">
+            <MudText 
+                Typo="Typo.overline" 
+                Color="Color.Success" 
+                Class="px-4 mt-2 mb-1"
+                Style="font-weight: 700; letter-spacing: 1px;">
                 <MudIcon Icon="@Icons.Material.Filled.ShoppingCart" Size="Size.Small" Class="mr-2" />
-                Mi Carrito
+                COMPRAS
             </MudText>
             
-            <MudNavLink Href="carrito" Match="NavLinkMatch.Prefix" 
-                        Icon="@Icons.Material.Filled.ShoppingCart"
-                        IconColor="Color.Success"
-                        Color="Color.Success">
-                <MudBadge Color="Color.Error" BadgeContent="@(_cartItemCount > 0 ? _cartItemCount.ToString() : null)"
-                         Vertical="MudBadgeVertical.Top" Horizontal="MudBadgeHorizontal.Left" Class="ml-2">
-                    Carrito de Compras
+            <MudNavLink 
+                Href="/productos" 
+                Match="NavLinkMatch.Prefix" 
+                Icon="@Icons.Material.Filled.Storage"
+                IconColor="Color.Secondary"
+                Class="nav-link-custom">
+                Productos
+            </MudNavLink>
+            
+            <MudNavLink 
+                Href="/carrito" 
+                Match="NavLinkMatch.Prefix" 
+                Icon="@Icons.Material.Filled.ShoppingCart"
+                IconColor="Color.Success"
+                Class="nav-link-custom">
+                <MudBadge 
+                    Color="Color.Error" 
+                    BadgeContent="@(_cartItemCount > 0 ? _cartItemCount.ToString() : null)"
+                    Vertical="MudBadgeVertical.Top" 
+                    Horizontal="MudBadgeHorizontal.Left" 
+                    Class="ml-2">
+                    Carrito
                 </MudBadge>
             </MudNavLink>
         }
-
-        <!-- Separador final -->
-        <MudDivider Class="my-4" />
+        </MudNavMenu>
+}
+        <!-- Delivery Section -->
+@if (!_isLoading && _menuState.isRepartidor)
+{
+    <MudNavMenu Class="nav-menu-custom">
+    <MudText 
+        Typo="Typo.overline" 
+        Color="Color.Error" 
+        Class="px-4 mt-2 mb-1"
+        Style="font-weight: 700; letter-spacing: 1px;">
+        <MudIcon Icon="@Icons.Material.Filled.LocalShipping" Size="Size.Small" Class="mr-2" />
+        ENTREGAS
+    </MudText>
+            
+    <MudNavLink 
+        Href="/entregas" 
+        Match="NavLinkMatch.Prefix" 
+        Icon="@Icons.Material.Filled.LocalShipping"
+        IconColor="Color.Error"
+        Class="nav-link-custom">
+        Mis Entregas
+    </MudNavLink>
     </MudNavMenu>
 }
-
 @code {
     private UserContextService.UserMenuState _menuState;
     private bool _isLoading = true;
     private Action _userStateChangedHandler;
-    private int _cartItemCount = 3; // Ejemplo: Obtener de tu servicio de carrito
-
+    private int _cartItemCount = 0;
     protected override async Task OnInitializedAsync()
     {
         _menuState = await UserContext.GetMenuStateAsync();
         _isLoading = false;
-
         _userStateChangedHandler = async () =>
         {
             _menuState = await UserContext.GetMenuStateAsync();
             await InvokeAsync(StateHasChanged);
         };
-
         UserContext.OnUserStateChanged += _userStateChangedHandler;
     }
-
     public void Dispose()
     {
         if (_userStateChangedHandler != null)
