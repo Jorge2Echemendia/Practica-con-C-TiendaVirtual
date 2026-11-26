@@ -161,8 +161,7 @@ else
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-builder.Services.AddServerSideBlazor()
-    .AddCircuitOptions(options => { options.DetailedErrors = true; });
+
 
 var app = builder.Build();
 
@@ -186,7 +185,6 @@ app.UseAuthorization();
 app.UseAntiforgery();
 app.MapHealthChecks("/health");
 app.MapHub<StockHub>("/stockHub");
-app.UseWebSockets(); 
 
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
