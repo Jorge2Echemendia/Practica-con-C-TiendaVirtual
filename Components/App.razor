@@ -1,7 +1,7 @@
 ﻿@inject IConfiguration Configuration
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 
 <head>
     <meta charset="utf-8" />
@@ -15,29 +15,45 @@
     <link rel="icon" type="image/ico" href="favicon.ico" />
     <HeadOutlet @rendermode="InteractiveServer" />
 </head>
-<script src="js/utils.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
-<script src="js/signalrStock.js"></script>
 
 <body>
     <Routes @rendermode="InteractiveServer" />
+
+    <!-- Blazor y MudBlazor primero -->
     <script src="_framework/blazor.web.js"></script>
     <script src=@Assets["_content/MudBlazor/MudBlazor.min.js"]></script>
+
+    <!-- SignalR: después de Blazor para que no intente conectar antes -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/signalrStock.js"></script>
+
+    <!-- Google Maps: cargamos síncrono (bloquea) para garantizar que google.maps esté listo al pulsar el botón -->
     <script src="https://maps.googleapis.com/maps/api/js?key=@Configuration["GoogleMaps:ApiKey"]"></script>
+
     <script>
         let map;
         let marker;
 
-        async function mostrarMapa(dotnetHelper) {
+        function mostrarMapa(dotnetHelper) {
             try {
-                console.log("Botón presionado: mostrando mapa...");
+                // Guarda: Google Maps debe estar cargado
+                if (typeof google === "undefined" || !google.maps) {
+                    alert("No se pudo cargar Google Maps. Verifica la conexión o la API Key.");
+                    console.error("Google Maps no está disponible en window.google");
+                    return;
+                }
+
                 document.getElementById("map").style.display = "block";
 
-                if (navigator.geolocation) {
-                    navigator.geolocation.getCurrentPosition((position) => {
-                        try {
-                            console.log("Ubicación obtenida:", position);
+                if (!navigator.geolocation) {
+                    alert("La geolocalización no está soportada en este navegador.");
+                    return;
+                }
 
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        try {
                             const userLocation = {
                                 lat: position.coords.latitude,
                                 lng: position.coords.longitude
@@ -55,48 +71,28 @@
                             });
 
                             dotnetHelper.invokeMethodAsync("SetCoordinates", userLocation.lat, userLocation.lng)
-                                .then(() => console.log("Coordenadas iniciales enviadas a Blazor"))
                                 .catch(err => console.error("Error enviando coordenadas iniciales:", err));
 
-                            // CLIC DEL CLIENTE EN EL MAPA
                             map.addListener("click", (event) => {
-                                try {
-                                    marker.setPosition(event.latLng);
-                                    console.log("Cliente hizo clic en el mapa:", event.latLng.toString());
-
-                                    dotnetHelper.invokeMethodAsync("SetCoordinates", event.latLng.lat(), event.latLng.lng())
-                                        .then(() => console.log("Coordenadas de clic enviadas a Blazor"))
-                                        .catch(err => console.error("Error enviando coordenadas de clic:", err));
-                                } catch (err) {
-                                    console.error("Error en evento clic:", err);
-                                }
+                                marker.setPosition(event.latLng);
+                                dotnetHelper.invokeMethodAsync("SetCoordinates", event.latLng.lat(), event.latLng.lng())
+                                    .catch(err => console.error("Error enviando coordenadas de clic:", err));
                             });
 
-                            // ARRASTRE DEL MARCADOR
                             marker.addListener("dragend", () => {
-                                try {
-                                    const pos = marker.getPosition();
-                                    console.log("Marcador arrastrado a:", pos.toString());
-
-                                    dotnetHelper.invokeMethodAsync("SetCoordinates", pos.lat(), pos.lng())
-                                        .then(() => console.log("Coordenadas de arrastre enviadas a Blazor"))
-                                        .catch(err => console.error("Error enviando coordenadas de arrastre:", err));
-                                } catch (err) {
-                                    console.error("Error en evento dragend:", err);
-                                }
+                                const pos = marker.getPosition();
+                                dotnetHelper.invokeMethodAsync("SetCoordinates", pos.lat(), pos.lng())
+                                    .catch(err => console.error("Error enviando coordenadas de arrastre:", err));
                             });
-
                         } catch (err) {
                             console.error("Error inicializando mapa:", err);
                         }
-                    }, (error) => {
-                        console.error("Error obteniendo ubicación del cliente:", error);
+                    },
+                    (error) => {
+                        console.error("Error obteniendo ubicación:", error);
                         alert("No se pudo obtener la ubicación actual. Permita el acceso a la ubicación.");
-                    });
-                } else {
-                    console.error("Geolocalización no soportada en este navegador.");
-                    alert("La geolocalización no está soportada en este navegador.");
-                }
+                    }
+                );
             } catch (err) {
                 console.error("Error general en mostrarMapa:", err);
             }
