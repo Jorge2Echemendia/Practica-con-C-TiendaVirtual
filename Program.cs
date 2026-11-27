@@ -29,7 +29,7 @@ if (!isDevelopment)
     // Para PRODUCCIÓN (Railway) - usar variables individuales
     var dbHost = Environment.GetEnvironmentVariable("PGHOST") ??
                  Environment.GetEnvironmentVariable("RAILWAY_PRIVATE_DOMAIN");
-    var dbPort = Environment.GetEnvironmentVariable("PGPORT") ?? "5432";
+    var dbPort = Environment.GetEnvironmentVariable("PGPORT") ?? "3000";
     var dbName = Environment.GetEnvironmentVariable("PGDATABASE") ??
                  Environment.GetEnvironmentVariable("POSTGRES_DB") ?? "railway";
     var dbUser = Environment.GetEnvironmentVariable("PGUSER") ??
@@ -161,7 +161,8 @@ else
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-
+builder.Services.AddServerSideBlazor()
+    .AddCircuitOptions(options => { options.DetailedErrors = true; });
 
 var app = builder.Build();
 
@@ -185,6 +186,7 @@ app.UseAuthorization();
 app.UseAntiforgery();
 app.MapHealthChecks("/health");
 app.MapHub<StockHub>("/stockHub");
+app.UseWebSockets(); 
 
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
