@@ -90,17 +90,17 @@ Console.WriteLine($"Connection String: {connectionString.Replace("Password=", "P
 
 // **CONFIGURACIÓN DE JWT - CORREGIDO**
 var jwtKey = Environment.GetEnvironmentVariable("JWT_KEY") ??
-             Environment.GetEnvironmentVariable("Jwt__Key") ??
+             Environment.GetEnvironmentVariable("Jwt_Key") ??
              builder.Configuration["Jwt:Key"] ??
              "TuClaveSuperSecretaMuyLargaYSegura123456789!";
 
 var jwtIssuer = Environment.GetEnvironmentVariable("JWT_ISSUER") ??
-                Environment.GetEnvironmentVariable("Jwt__Issuer") ??
+                Environment.GetEnvironmentVariable("Jwt_Issuer") ??
                 builder.Configuration["Jwt:Issuer"] ??
                 "TiendaVirtualAPI";
 
 var jwtAudience = Environment.GetEnvironmentVariable("JWT_AUDIENCE") ??
-                  Environment.GetEnvironmentVariable("Jwt__Audience") ??
+                  Environment.GetEnvironmentVariable("Jwt_Audience") ??
                   builder.Configuration["Jwt:Audience"] ??
                   "TiendaVirtualClient";
 
