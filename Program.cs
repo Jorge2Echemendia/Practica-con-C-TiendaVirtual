@@ -90,19 +90,23 @@ Console.WriteLine($"Connection String: {connectionString.Replace("Password=", "P
 
 // **CONFIGURACIÓN DE JWT - CORREGIDO**
 var jwtKey = Environment.GetEnvironmentVariable("JWT_KEY") ??
-             Environment.GetEnvironmentVariable("Jwt_Key") ??
+             Environment.GetEnvironmentVariable("Jwt__Key") ??
              builder.Configuration["Jwt:Key"] ??
              "TuClaveSuperSecretaMuyLargaYSegura123456789!";
 
 var jwtIssuer = Environment.GetEnvironmentVariable("JWT_ISSUER") ??
-                Environment.GetEnvironmentVariable("Jwt_Issuer") ??
+                Environment.GetEnvironmentVariable("Jwt__Issuer") ??
                 builder.Configuration["Jwt:Issuer"] ??
                 "TiendaVirtualAPI";
 
 var jwtAudience = Environment.GetEnvironmentVariable("JWT_AUDIENCE") ??
-                  Environment.GetEnvironmentVariable("Jwt_Audience") ??
+                  Environment.GetEnvironmentVariable("Jwt__Audience") ??
                   builder.Configuration["Jwt:Audience"] ??
                   "TiendaVirtualClient";
+
+builder.Configuration["Jwt:Key"] = jwtKey;
+builder.Configuration["Jwt:Issuer"] = jwtIssuer;
+builder.Configuration["Jwt:Audience"] = jwtAudience;
 
 var key = Encoding.UTF8.GetBytes(jwtKey);
 
@@ -189,7 +193,7 @@ app.UseAuthorization();
 app.UseAntiforgery();
 app.MapHealthChecks("/health");
 app.MapHub<StockHub>("/stockHub");
-app.UseWebSockets(); 
+app.UseWebSockets();
 
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
